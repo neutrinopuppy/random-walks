@@ -1,0 +1,6 @@
+---
+title: "About"
+description: "[Who writes this and why.]"
+---
+
+[A paragraph about the site: who it is for, what it assumes you already know, and how to send corrections.]

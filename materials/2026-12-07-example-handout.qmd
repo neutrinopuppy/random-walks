@@ -1,0 +1,10 @@
+---
+title: "Example handout"
+description: "A placeholder post. Copy this file for each meeting's material, then delete it."
+date: 2026-12-07
+topic: "Club materials"
+---
+
+Each item in this section is one text file in the `materials` folder. Put the date in the block at the top of the file and the newest item is listed first.
+
+To share a file such as slides or a problem set, put it in the same folder and link to it: `[Slides (PDF)](slides.pdf)`.

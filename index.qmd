@@ -1,0 +1,13 @@
+---
+title: "webtext"
+description: "[One or two sentences on what this site is and who it is for.]"
+listing:
+  contents:
+    - "textbook/*.qmd"
+    - "!textbook/index.qmd"
+  sort: "chapter"
+  template: assets/chapters.ejs
+  fields: [title, description, chapter, topic]
+---
+
+## Chapters

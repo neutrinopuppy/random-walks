@@ -1,0 +1,29 @@
+project:
+  type: website
+  pre-render: python3 tools/plates.py     # draws the header image for any new page
+  resources:
+    - assets/plates/*.jpg
+
+website:
+  title: "webtext"                         # working name: change it here
+  navbar:
+    right:
+      - text: Textbook
+        href: textbook/index.qmd
+      - text: Club materials
+        href: materials/index.qmd
+      - text: About
+        href: about.qmd
+
+format:
+  html:
+    theme: assets/theme.scss
+    template-partials:
+      - assets/title-block.html
+    filters:
+      - tools/plate.lua
+    include-in-header: assets/fonts.html
+    html-math-method: katex
+    toc: false
+    anchor-sections: true
+    smooth-scroll: true

@@ -1,0 +1,53 @@
+---
+title: "Conditional expectation"
+description: "What you should expect once you know something, and why averaging those answers brings you back to where you started."
+chapter: 1
+topic: "Probability"
+prereqs: "nothing yet (this is a sample chapter)"
+---
+
+Conditional expectation answers one question: once you learn something, what should you now expect? Most arguments that begin with "condition on the first step" are this idea in disguise.
+
+Take two random variables $X$ and $Y$ on the same probability space. Before you see $Y$, your best single-number guess for $X$ is its mean, $\mathbb{E}[X]$. After you learn that $Y = y$, the guess should move.
+
+## The definition
+
+::: {#def-condexp}
+## Conditional expectation
+
+Let $X$ and $Y$ be discrete random variables, and suppose $\mathbb{P}(Y = y) > 0$. The conditional expectation of $X$ given $Y = y$ is
+
+$$
+\mathbb{E}[X \mid Y = y] \;=\; \sum_{x} x \, \mathbb{P}(X = x \mid Y = y).
+$$
+
+Call this number $g(y)$. The random variable $g(Y)$ is written $\mathbb{E}[X \mid Y]$.
+:::
+
+That last sentence is where most confusion starts. $\mathbb{E}[X \mid Y = y]$ is a number. $\mathbb{E}[X \mid Y]$ is a random variable: a function of $Y$, so you can take its expectation again.
+
+## Averaging the averages
+
+::: {#thm-total}
+## Law of total expectation
+
+If $\mathbb{E}|X| < \infty$, then
+
+$$
+\mathbb{E}\big[\,\mathbb{E}[X \mid Y]\,\big] \;=\; \mathbb{E}[X].
+$$
+:::
+
+::: {.proof}
+Sum over the values of $Y$, then swap the order of summation, which is allowed because $\mathbb{E}|X| < \infty$.
+
+$$
+\begin{aligned}
+\mathbb{E}\big[\,\mathbb{E}[X \mid Y]\,\big]
+&= \sum_{y} \mathbb{E}[X \mid Y = y]\,\mathbb{P}(Y = y) \\
+&= \sum_{y}\sum_{x} x\,\mathbb{P}(X = x \mid Y = y)\,\mathbb{P}(Y = y) \\
+&= \sum_{x} x \sum_{y} \mathbb{P}(X = x,\, Y = y) \\
+&= \sum_{x} x\,\mathbb{P}(X = x) \;=\; \mathbb{E}[X].
+\end{aligned}
+$$
+:::

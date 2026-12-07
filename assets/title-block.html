@@ -1,0 +1,22 @@
+<header id="title-block-header" class="quarto-title-block wt-head">
+<div class="wt-plate" aria-hidden="true"><img src="$plate$" alt="" width="5376" height="1008"></div>
+<div class="wt-card">
+$if(chapter)$
+<p class="wt-eyebrow">Chapter $chapter$$if(topic)$ · $topic$$endif$</p>
+$elseif(topic)$
+<p class="wt-eyebrow">$topic$</p>
+$endif$
+<h1 class="title">$title$</h1>
+$if(subtitle)$
+<p class="wt-dek">$subtitle$</p>
+$elseif(description)$
+<p class="wt-dek">$description$</p>
+$endif$
+$if(wt-meta)$
+<div class="wt-meta">
+$if(prereqs)$<span>Builds on $prereqs$</span>$endif$
+$if(date)$<span>$date$</span>$endif$
+</div>
+$endif$
+</div>
+</header>

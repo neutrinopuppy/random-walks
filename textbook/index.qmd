@@ -1,0 +1,9 @@
+---
+title: "Textbook"
+description: "Chapters in reading order. Each one says what it builds on."
+listing:
+  contents: "*.qmd"
+  sort: "chapter"
+  template: ../assets/chapters.ejs
+  fields: [title, description, chapter, topic]
+---

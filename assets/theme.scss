@@ -1,0 +1,119 @@
+/*-- scss:defaults --*/
+// Colours. Change the accent here and INK in tools/plates.py together.
+$wt-paper: #faf9f5;         // page background
+$wt-plate-paper: #f2ece0;   // the cream the plates are drawn on
+$wt-ink: #2b2d31;           // body text
+$wt-title: #262624;         // headings
+$wt-dim: #5a5a5a;           // secondary text
+$wt-accent: #b04a22;        // links and labels: darker than the plate ink so small text stays readable
+$wt-accent-hover: #8f3a18;
+$wt-rule: rgba(31, 30, 29, .15);
+
+// Type
+$wt-serif: Literata, Georgia, "Times New Roman", serif;
+$wt-sans: "DM Sans", system-ui, "Segoe UI", sans-serif;
+
+$body-bg: $wt-paper;
+$body-color: $wt-ink;
+$link-color: $wt-accent;
+$link-hover-color: $wt-accent-hover;
+$font-family-base: $wt-serif;
+$headings-font-family: $wt-serif;
+$headings-color: $wt-title;
+$headings-font-weight: 600;
+$font-size-root: 18px;
+$line-height-base: 1.7;
+$navbar-bg: $wt-plate-paper;
+$navbar-fg: $wt-ink;
+$navbar-hl: $wt-accent;
+$grid-body-width: 648px;
+$border-radius: 10px;
+
+/*-- scss:rules --*/
+:root {
+  --wt-nav-h: 72px;                              // height of the nav bar
+  --wt-plate-h: 252px;                           // height of the header image: the same at every window width
+  --wt-bite: 72px;                               // how far the title card overlaps the image
+  --wt-plate-img-h: 504px;                       // the size the whole image is shown at, always. Keep the two in the
+  --wt-plate-img-w: 2688px;                      //   image's own shape (plates.py: W / H) to scale it without distortion
+  --wt-plate-fade: .4567;                        // plates.py: FADE[0] / H, where the lines begin
+}
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+a { text-underline-offset: .2em; }
+
+// ---------------------------------------------------------------- nav bar
+// Same cream as the top of the plate, so the bar and the image read as one surface.
+.navbar { min-height: var(--wt-nav-h); background-color: rgba($wt-plate-paper, .9) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: none; border: 0; font-family: $wt-sans; }
+.navbar-brand, .navbar-title { font-family: $wt-serif; font-weight: 600; font-size: 21px; color: $wt-title !important; }
+.navbar .nav-link { font-size: 15px; color: $wt-ink !important; padding-top: 11px; padding-bottom: 11px; }
+.navbar .nav-link:hover, .navbar .nav-link.active { color: $wt-accent !important; }
+.navbar .navbar-nav { gap: 0 12px; }
+body.nav-fixed { padding-top: var(--wt-nav-h); }
+
+// ---------------------------------------------------------------- page head: the plate
+// The plate (tools/plates.py) spans the window behind the nav bar. The line
+// where the engraving begins is pinned just under the bar, so the cream above it is always the bar's height and
+// no more. The title card bites --wt-bite into the plate's lower edge.
+#quarto-content { padding-top: 0; }
+main.content { padding-top: 0 !important; margin-top: 0 !important; }
+.wt-plate { position: absolute; z-index: 0; top: 0; left: 0; width: 100%; height: calc(var(--wt-nav-h) + var(--wt-plate-h)); overflow: hidden; background: $wt-plate-paper; }
+// The image is always shown at the same size, centred: a wider window uncovers more of it at the sides, a narrower
+// one crops it. Only a window wider than the whole image (--wt-plate-img-w) stretches it.
+.wt-plate img { position: absolute; left: 50%; translate: -50% 0; width: max(100%, var(--wt-plate-img-w)); max-width: none;
+  height: var(--wt-plate-img-h); object-fit: fill;
+  top: calc(var(--wt-nav-h) - var(--wt-plate-img-h) * var(--wt-plate-fade)); }
+#title-block-header.wt-head { position: static; margin: 0; padding-top: calc(var(--wt-plate-h) - var(--wt-bite)); }
+.wt-card { position: relative; z-index: 1; background: $wt-paper; margin: 0 -64px; padding: 44px 64px 0; }
+.wt-eyebrow { margin: 0 0 14px; font-family: $wt-sans; font-weight: 500; font-size: 14px; letter-spacing: .01em; color: $wt-accent; }
+.wt-head h1.title { margin: 0; font-weight: 500; font-size: clamp(34px, 7vw, 50px); line-height: 1.12; letter-spacing: -.01em; color: $wt-title; text-wrap: balance; }
+.wt-dek { margin: 18px 0 0; font-size: 20px; line-height: 1.5; color: $wt-dim; }
+.wt-meta { margin: 28px 0 0; padding: 14px 0; border-top: 1px solid $wt-rule; border-bottom: 1px solid $wt-rule; display: flex; flex-wrap: wrap; gap: 6px 24px; font-family: $wt-sans; font-size: 14px; color: $wt-dim; }
+.wt-head + * { margin-top: 32px; }
+
+// ---------------------------------------------------------------- chapter text
+main.content { padding-bottom: 72px; }
+main.content > h2, main.content section.level2 > h2 { margin: 48px 0 0; padding: 0; border: 0; font-size: 26px; line-height: 1.25; }
+main.content h3 { margin: 36px 0 0; font-size: 21px; line-height: 1.3; }
+main.content p { margin: 20px 0 0; }
+.katex { font-size: 1.1em; }
+.katex-display, .math.display { margin: 24px 0 0; overflow-x: auto; overflow-y: hidden; }
+code { color: $wt-title; background: rgba(115, 114, 108, .1); border-radius: 4px; padding: .1em .3em; font-size: .85em; }
+
+// definitions, theorems and the like: a white card with a small label
+.theorem, .definition, .lemma, .corollary, .proposition, .conjecture, .example, .exercise {
+  margin: 24px 0 0; padding: 24px 28px; background: #fff; border: 1px solid $wt-rule; border-radius: 10px;
+}
+.theorem-title { display: block; font-family: $wt-sans; font-size: 14px; letter-spacing: .01em; color: $wt-accent; }
+.theorem-title strong { font-weight: 500; }
+.theorem > p:first-child, .definition > p:first-child, .lemma > p:first-child, .corollary > p:first-child, .proposition > p:first-child { margin-top: 0; }
+.proof { margin: 24px 0 0; }
+.proof > p:first-child { margin-top: 0; }
+.proof::after { content: ""; display: block; width: 10px; height: 10px; margin: 12px 0 0 auto; background: $wt-ink; }   // end-of-proof mark
+
+// previous / next chapter
+.wt-chapnav { margin: 56px 0 0; padding: 24px 0 0; border-top: 1px solid $wt-rule; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; font-family: $wt-sans; font-size: 15px; }
+.wt-chapnav a { display: block; padding: 6px 0; text-decoration: none; color: $wt-title; }
+.wt-chapnav a span { display: block; font-size: 13px; color: $wt-accent; }
+.wt-chapnav a:hover { color: $wt-accent; }
+.wt-next { text-align: right; margin-left: auto; }
+
+// ---------------------------------------------------------------- lists of chapters and materials
+.wt-chapters { list-style: none; margin: 24px 0 0; padding: 0; border-top: 1px solid $wt-rule; }
+.wt-chapters li { border-bottom: 1px solid $wt-rule; }
+.wt-chapters a { display: block; padding: 22px 0; text-decoration: none; color: inherit; }
+.wt-ch-n { display: block; font-family: $wt-sans; font-weight: 500; font-size: 14px; color: $wt-accent; }
+.wt-ch-t { display: block; margin-top: 4px; font-size: 26px; font-weight: 500; line-height: 1.25; color: $wt-title; }
+.wt-ch-d { display: block; margin-top: 6px; color: $wt-dim; }
+.wt-chapters a:hover .wt-ch-t { color: $wt-accent; }
+.quarto-listing { margin-top: 24px; }
+.quarto-post { border-bottom: 1px solid $wt-rule; }
+.quarto-post .listing-title { font-size: 26px; font-weight: 500; line-height: 1.25; }
+.quarto-post .listing-title a { color: $wt-title; text-decoration: none; }
+.quarto-post .listing-title a:hover { color: $wt-accent; }
+.quarto-post .metadata, .quarto-post .listing-date { font-family: $wt-sans; font-size: 14px; color: $wt-dim; }
+.quarto-post .listing-description { color: $wt-dim; }
+
+@media (max-width: 820px) {
+  .wt-card { margin: 0 -20px; padding: 36px 20px 0; }
+  .katex-display { font-size: .88em; }   // wide formulas scroll sideways on a phone; this keeps most of them whole
+}

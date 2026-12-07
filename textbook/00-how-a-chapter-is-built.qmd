@@ -1,0 +1,40 @@
+---
+title: "How a chapter is built"
+description: "A working template. Copy this file to start a new chapter, then delete it once you have real ones."
+chapter: 0
+topic: "Template"
+---
+
+Every chapter is one text file in the `textbook` folder. The block at the top of the file sets the title, the one-line description, the chapter number that decides its place in the list, and an optional topic and prerequisites line. Everything below that block is the chapter.
+
+## Sections and text
+
+Start a section with two `#` signs. Write maths between dollar signs: $e^{i\pi} + 1 = 0$ sits in a sentence, and a formula on its own line goes between double dollar signs.
+
+$$
+\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}
+$$
+
+## Definitions, theorems and proofs
+
+Each of these is a fenced block. Give it a label starting with `def-`, `thm-`, `lem-`, `cor-` or `prp-` and it is numbered for you. You can then refer to it by label, as in @thm-example.
+
+::: {#def-example}
+## Even number
+
+An integer $n$ is *even* if $n = 2k$ for some integer $k$.
+:::
+
+::: {#thm-example}
+## Sum of two even numbers
+
+If $m$ and $n$ are even, then $m + n$ is even.
+:::
+
+::: {.proof}
+Write $m = 2j$ and $n = 2k$. Then $m + n = 2(j + k)$, which is twice an integer.
+:::
+
+## Figures
+
+Put an image file next to the chapter and write `![Caption](picture.png){#fig-name}`. It gets a number and a caption, and `@fig-name` refers to it.

@@ -1,0 +1,9 @@
+---
+title: "Club materials"
+description: "Slides, handouts and problem sets from meetings, newest first."
+listing:
+  contents: "*.qmd"
+  sort: "date desc"
+  type: default
+  fields: [date, title, description]
+---
