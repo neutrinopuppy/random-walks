@@ -43,13 +43,14 @@ Let’s say we build such a black box. There are a lot of ways to do it! We want
 - There are still some factors that might not be measured in $x$! For stocks, maybe we only want to predict next-day returns based on previous-day prices (and nothing else). There are multiple stocks at the same price on the previous day that have different next-day returns! So even the “perfect” $f$ will be wrong sometimes. This is the sort of issue that can be improved by adding more features (basically, more dimensions of $x$).
 - There can also be some randomness to the output $y$. For example, if we're rolling a perfectly random die (which maybe doesn’t exist in the real world, but as a good mathematician I’ll ignore the effect of physics and determinism for a bit), the best prediction of the roll we can get is just guessing the average roll (3.5). (Or, if I want to malign the physicists a bit less, quantum effects are pretty random!)
 
+:::: {.callout-note collapse="true" icon=false}
 ## Notation
 
-We’re using expected value and variance here, which you may not have seen before. If that’s you, that’s ok!
+We’re using expected value and variance here, which you may not have seen before. If you haven’t, that’s ok!
 
 Expected value is basically a weighted average of what we expect to happen. So, the expected value of a dice roll is 3.5 (we have a ⅙ chance of each of the faces, 1 through 6, appearing). If $X$ is the value of a dice roll, we write $E[X] = 3.5$.
 
-We can use conditional probability: basically, instead of saying “if” and “then”, we can make it more complicated by writing a line instead. So for a dice roll value $X$, $E[X \mid X > 3] = 5$ means “if the value of our die roll is more than 3, its expected value is 5” (because we exclude the 1, 2, 3 possibilities, so we have a ⅓ choice each of getting 4, 5, and 6).
+We can use conditional expectation: basically, instead of saying “if” and “then”, we can make it more complicated by writing a line instead. So for a dice roll value $X$, $E[X \mid X > 3] = 5$ means “if the value of our die roll is more than 3, its expected value is 5” (because we exclude the 1, 2, 3 possibilities, so we have a ⅓ choice each of getting 4, 5, and 6).
 
 Variance is average squared distance from the mean: $\mathrm{Var}(X) = E\big[(X - E[X])^2\big]$ (which is just a fancy way to say how spread out, or varied, the data is).
 
@@ -65,7 +66,7 @@ $$
 \end{aligned}
 $$
 
-Expectations add; the expected value of a sum is the sum of the expected values (assuming the events are independent), so
+Expectations add; the expected value of a sum is the sum of the expected values, so
 
 $$
 = E[X^2] - E\big[2X\,E[X]\big] + E\big[E[X]^2\big]
@@ -84,6 +85,7 @@ $$
 
 ::: {#bv-spread}
 :::
+::::
 
 ::: {.callout-note collapse="true" icon=false}
 ## What actually is our “perfect” $f$?
@@ -129,7 +131,7 @@ So $f$ is “perfect” because nothing beats it.^[Nothing beats it for squared 
 
 Ok, so let’s calculate how wrong we are! The difference between $f$ and $\hat f$ is that $\hat f$ does not know everything. Instead, we give $\hat f$ some training set $T$. Let’s look at how much worse than perfect this makes things.
 
-Specifically, let’s look at what would happen for some input $x$ in the set of all possible inputs $X$ (let’s say $Y$ is the space of our true outputs). So, as one example, we put in a stock ($x$) and look at the average distance from the true price tomorrow ($Y$) to our prediction ($\hat f(x)$).
+Specifically, let’s look at what would happen for some input $x$ in the set of all possible inputs $\mathcal{X}$ (let’s say $\mathcal{Y}$ is the space of our true outputs). So, as one example, we put in a stock ($x$) and look at the average distance from the true price tomorrow ($Y$) to our prediction ($\hat f(x)$).
 
 $$
 \mathrm{Err} = E\big[(Y-\hat f(x))^2 \mid X = x\big]
@@ -147,7 +149,7 @@ $$
 \mathrm{Err} = E\big[(f(x)-\hat f(x) + e)^2\big]
 $$
 
-This looks a bit ugly, so let’s make it worse! We can define $\mu = E[\hat f(x) \mid X=x]$ over all training sets $T$ (the expected value of the output of all the different versions of our black box at our input $x$, averaged over all the possible ways we tuned the box).
+This looks a bit ugly, so let’s make it worse! We can define $\mu = E[\hat f(x)]$ over all training sets $T$ (the expected value of the output of all the different versions of our black box at our input $x$, averaged over all the possible ways we tuned the box).
 
 Adding this in,
 
@@ -165,20 +167,20 @@ $$
 
 $E\big[(f(x) - \mu)^2\big] = (f(x) - \mu)^2$ when we assume $X=x$ (Both are constant once $x$ is fixed! The only reason this trick doesn't work on $\hat f(x)$ is because $\hat f$ is secretly a function also of the training set $T$.)
 
-$E\big[(\mu - \hat f(x))^2\big] = \mathrm{Var}(\hat f)$ (by the definition of variance, variance is average squared distance from the mean, and we define $\mu = E[\hat f(x)]$, aka the mean!)
+$E\big[(\mu - \hat f(x))^2\big] = \mathrm{Var}(\hat f(x))$ (by the definition of variance, variance is average squared distance from the mean, and we define $\mu = E[\hat f(x)]$, aka the mean!)
 
 $E\big[e^2\big] = \mathrm{Var}(e)$
 
 $E\big[2e\,(f(x) - \mu)\big] = 2\,E[e]\,(f(x) - \mu)$ (since second term constant) $= 0$ since $E[e] = 0$
 
-$E\big[2e\,(\mu - \hat f(x))\big] = 2\mu\,E[e] - 2\,E[e\hat f] = 0 - 2\,E[e]\,E[\hat f]$ (assuming independence) $= 0$
+$E\big[2e\,(\mu - \hat f(x))\big] = 2\mu\,E[e] - 2\,E[e\,\hat f(x)] = 0 - 2\,E[e]\,E[\hat f(x)]$ (assuming independence) $= 0$
 
 $E\big[2\,(f(x) - \mu)(\mu - \hat f(x))\big] = 2\,(f(x) - \mu)$ (since constant, we pull it out) $E[\mu - \hat f(x)] = 0$ since $E[\mu - \hat f(x)] = 0$ by definition ($E[\hat f(x)] = \mu$)
 
 So,
 
 $$
-\mathrm{Err} = \mathrm{Var}(\hat f) + (f(x) - \mu)^2 + \mathrm{Var}(e)
+\mathrm{Err} = \mathrm{Var}(\hat f(x)) + (f(x) - \mu)^2 + \mathrm{Var}(e)
 $$
 
 ## Three ways to be wrong
@@ -216,11 +218,11 @@ $$
 
 $E\big[(f(x) - \mu)^2\big] = \text{bias}^2 = (f(x) - \mu)^2$ when we assume $X=x$ (both are constant, because $\hat f$ is secretly a function also of the training set $T$)
 
-$E\big[(\mu - \hat f(x))^2\big] = \mathrm{Var}(\hat f)$ (by the definition of variance, variance is average squared distance from the mean, and we define $\mu = E[\hat f(x)]$)
+$E\big[(\mu - \hat f(x))^2\big] = \mathrm{Var}(\hat f(x))$ (by the definition of variance, variance is average squared distance from the mean, and we define $\mu = E[\hat f(x)]$)
 
 $E\big[2\,(f(x) - \mu)(\mu - \hat f(x))\big] = 2\,(f(x) - \mu)$ (since constant, we pull it out) $E[\mu - \hat f(x)] = 0$ since $E[\mu - \hat f(x)] = 0$ by definition ($E[\hat f(x)] = \mu$)
 
-So, $\mathrm{Err}$ is just $\mathrm{Var}(\hat f) + \text{bias}^2(\hat f)$ (the $\mathrm{Var}(e)$ term is 0!)
+So, $\mathrm{Err}$ is just $\mathrm{Var}(\hat f(x)) + \text{bias}^2(\hat f(x))$ (the $\mathrm{Var}(e)$ term is 0!)
 :::
 
 Basically, we see that total error = squared bias of $\hat f$ compared to $f$ + variance of $\hat f$ over the training data + error (possibly zero in ideal circumstances). Usually this just gets written as the more punchy “error = bias + variance.”
