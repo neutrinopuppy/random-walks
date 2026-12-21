@@ -3,7 +3,7 @@
 <div class="wt-card">
 $if(hide-label)$
 $elseif(chapter)$
-<p class="wt-eyebrow">Chapter $chapter$$if(topic)$ · $topic$$endif$</p>
+<p class="wt-eyebrow">$if(series)$$series$ · $endif$Chapter $chapter$$if(topic)$ · $topic$$endif$</p>
 $elseif(topic)$
 <p class="wt-eyebrow">$topic$</p>
 $endif$
@@ -16,7 +16,7 @@ $endif$
 $if(wt-meta)$
 <div class="wt-meta">
 $if(prereqs)$<span>Builds on $prereqs$</span>$endif$
-$if(date)$<span>$date$</span>$endif$
+$if(chapter)$$elseif(date)$<span>$date$</span>$endif$
 </div>
 $endif$
 </div>

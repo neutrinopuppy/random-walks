@@ -1,0 +1,13 @@
+```{=html}
+<ol class="wt-chapters">
+<% for (const item of items) { %>
+<li <%= metadataAttrs(item) %>>
+<a href="<%- item.path %>">
+<span class="wt-ch-n"><% if (item.series) { %><%= item.series %> · Chapter <%= item.chapter %><% } else { %><%= item.topic || "Essay" %><% } %><% if (item.date) { %> · <%= item.date %><% } %></span>
+<span class="wt-ch-t"><%= item.title %></span>
+<% if (item.description) { %><span class="wt-ch-d"><%= item.description %></span><% } %>
+</a>
+</li>
+<% } %>
+</ol>
+```

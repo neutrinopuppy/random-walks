@@ -1,0 +1,10 @@
+---
+title: "Essays"
+description: "Standalone posts, newest first. Each one lists what it takes on faith."
+listing:
+  contents:
+    - "*.qmd"
+  sort: "date desc"
+  template: ../assets/posts.ejs
+  fields: [title, description, date, chapter, series, topic]
+---

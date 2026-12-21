@@ -1,14 +1,14 @@
 ---
 title: "The bias-variance tradeoff, derived"
 description: "What do bias and variance mean intuitively?"
-chapter: 2
-topic: "Statistical learning"
-hide-label: true              # no "Chapter 2 · Statistical learning" line above the title
+chapter: 1                    # first chapter of the Statistical learning sequence (the folder names the sequence)
+date: 2026-12-21              # used to order the Latest list on the home page; not shown on chapter pages
+hide-label: true              # no "Statistical learning · Chapter 1" line above the title
 resources:
-  - "02-bias-variance/*"
+  - "01-bias-variance/*"
 include-after-body:
   text: |
-    <script src="02-bias-variance/figures.js" defer></script>
+    <script src="01-bias-variance/figures.js" defer></script>
 ---
 
 Let’s say we want to get rich, so we want to predict things (say, stock prices). If we can tell whether a stock will go up or down (with enough confidence and edge that we make money even after transaction fees, time discounting, etc), we could get very rich.^[I’m going to treat money as an objective good here, which is of course a simplification, but if you have a problem with that please take it up with a philosopher instead.]
@@ -27,9 +27,9 @@ Let’s say we build such a black box. There are a lot of ways to do it! We want
 
 ::: {.column-margin}
 ::: {.wt-boxes}
-![“perfect” $f$](02-bias-variance/box-f.svg){fig-alt="A shiny black box with two dials, sparkles above it, sitting inside a pair of quotation marks."}
+![“perfect” $f$](01-bias-variance/box-f.svg){fig-alt="A shiny black box with two dials, sparkles above it, sitting inside a pair of quotation marks."}
 
-![$\hat f$<br>[(get it?)]{.wt-small}](02-bias-variance/box-fhat.svg){fig-alt="A black box with two dials for eyes, wearing an orange top hat."}
+![$\hat f$<br>[(get it?)]{.wt-small}](01-bias-variance/box-fhat.svg){fig-alt="A black box with two dials for eyes, wearing an orange top hat."}
 :::
 :::
 
