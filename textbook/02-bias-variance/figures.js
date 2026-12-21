@@ -1,5 +1,6 @@
 // Interactive figures for the bias-variance chapter.
 // Plain JavaScript, no libraries. Each figure fills an empty <div> in the chapter:
+//   <div id="bv-spread"></div>  variance around a mean path, with a slider
 //   <div id="bv-boxes"></div>   train many black boxes, watch bias and variance
 //   <div id="bv-knobs"></div>   error by number of knobs, with data and noise sliders
 // To change the wording on a figure, search this file for the text and edit it.
@@ -99,6 +100,50 @@
     s.style.setProperty("--c", color);
     el("span", {}, item, text);
     return item;
+  }
+
+  // ================================================================== 0. variance around a mean path
+  function initSpread(root) {
+    figure(root, "Variance: how far things stray from the mean");
+    var N = 90, W = 600, H = 240, m = { l: 6, r: 6, t: 8, b: 8 };
+    var X = function (x) { return m.l + x * (W - m.l - m.r); };
+    var Y = function (y) { return m.t + (3.2 - y) / 6.4 * (H - m.t - m.b); };
+    var mean = function (x) { return 0.55 * Math.sin(2.2 * Math.PI * x - 0.6) + 0.6 * (x - 0.5); };
+    var r = rng(4242), pts = [], i, s1 = 0, s2 = 0;
+    for (i = 0; i < N; i++) pts.push({ x: (i + 0.15 + 0.7 * r()) / N, z: gauss(r) });
+    // shift and scale the dots' offsets so their average is 0 and their average square is 1:
+    // then the average squared distance on screen is exactly the variance the slider shows
+    pts.forEach(function (p) { s1 += p.z; }); pts.forEach(function (p) { p.z -= s1 / N; s2 += p.z * p.z; });
+    pts.forEach(function (p) { p.z /= Math.sqrt(s2 / N); });
+
+    var s = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "class": "wt-plot", "aria-label": "Dots scattered around a smooth mean path. A slider sets the variance: at zero the dots sit on the path, and they spread further from it as the variance grows." }, root);
+    var defs = svg("defs", {}, s), clip = svg("clipPath", { id: "bv-spread-clip" }, defs);
+    svg("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b }, clip);
+    svg("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "#fcfbf8", rx: 6 }, s);
+    var gLines = svg("g", { "clip-path": "url(#bv-spread-clip)", stroke: C.vari, "stroke-width": 1, opacity: .35 }, s);
+    var d = "";
+    for (i = 0; i <= 100; i++) d += (i ? "L" : "M") + X(i / 100).toFixed(1) + " " + Y(mean(i / 100)).toFixed(1);
+    svg("path", { d: d, fill: "none", stroke: C.ink, "stroke-width": 2.5, "stroke-linejoin": "round" }, s);
+    var gDots = svg("g", { "clip-path": "url(#bv-spread-clip)" }, s);
+    pts.forEach(function (p) {
+      p.line = svg("line", { x1: X(p.x), x2: X(p.x), y1: Y(mean(p.x)) }, gLines);
+      p.dot = svg("circle", { cx: X(p.x), r: 3.5, fill: C.vari, stroke: C.paper, "stroke-width": 1.5 }, gDots);
+    });
+
+    var keys = el("div", { "class": "wt-legend" }, root);
+    swatch(keys, "line", C.ink, "the mean (the expected value)");
+    swatch(keys, "dot", C.vari, "what actually happened");
+    var controls = el("div", { "class": "wt-controls" }, root);
+    var sl = slider(controls, "Variance", 0, 1, 0.01, 0.3, update);
+    var read = el("p", { "class": "wt-readout", "aria-live": "polite" }, root);
+    function update(v) {
+      var sd = Math.sqrt(v);
+      pts.forEach(function (p) { var y = Y(mean(p.x) + sd * p.z); p.dot.setAttribute("cy", y); p.line.setAttribute("y2", y); });
+      sl.out.textContent = v.toFixed(2);
+      read.textContent = "Variance " + v.toFixed(2) + ": the dots’ squared distances from the mean path average out to " + v.toFixed(2) + ".";
+    }
+    update(0.3);
+    el("p", { "class": "wt-fig-cap" }, root, "The mean path never moves. The slider only changes how far the dots stray from it.");
   }
 
   // ================================================================== 1. train many boxes
@@ -367,7 +412,8 @@
   }
 
   function boot() {
-    var b = document.getElementById("bv-boxes"), c = document.getElementById("bv-knobs");
+    var a = document.getElementById("bv-spread"), b = document.getElementById("bv-boxes"), c = document.getElementById("bv-knobs");
+    if (a) initSpread(a);
     if (b) initBoxes(b);
     if (c) initKnobs(c);
   }
