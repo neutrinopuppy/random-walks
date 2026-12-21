@@ -1,6 +1,6 @@
 ---
 title: "Textbook"
-description: "Sequences of chapters, each in reading order. Every chapter says what it builds on."
+description: "Sequences of chapters, each in reading order."
 listing:
   - id: stochastic
     contents: "stochastic/*.qmd"

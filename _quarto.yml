@@ -12,8 +12,6 @@ website:
         href: textbook/index.qmd
       - text: Essays
         href: essays/index.qmd
-      - text: About
-        href: about.qmd
 
 format:
   html:

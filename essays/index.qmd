@@ -1,6 +1,6 @@
 ---
 title: "Essays"
-description: "Standalone posts, newest first. Each one lists what it takes on faith."
+description: "Standalone posts, newest first."
 listing:
   contents:
     - "*.qmd"
