@@ -66,7 +66,7 @@ $$
 \end{aligned}
 $$
 
-Expectations add; the expected value of a sum is the sum of the expected values, so
+Expectations add; the expected value of a sum is the sum of the expected values (an average is just adding and dividing, and you can add in whatever order you like), so
 
 $$
 = E[X^2] - E\big[2X\,E[X]\big] + E\big[E[X]^2\big]
