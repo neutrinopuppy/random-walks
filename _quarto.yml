@@ -12,6 +12,8 @@ website:
         href: textbook/index.qmd
       - text: Essays
         href: essays/index.qmd
+      - text: Reading
+        href: reading.qmd
 
 format:
   html:

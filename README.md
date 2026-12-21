@@ -31,6 +31,7 @@ the `materials/` folder from the git history and add it to the nav bar in `_quar
 | Add an essay | Copy `essays/_template.qmd`, rename it, and set `title`, `description` and `date`. |
 | Add a sequence | Make a folder in `textbook/` with a `_metadata.yml` that names it (copy one from another sequence), then add a listing entry and a block for it in `textbook/index.qmd`. |
 | Share a PDF or slides | Put the file next to the page and link it: `[Slides](slides.pdf)`. |
+| Recommend something to read | Copy an entry in the list at the top of `reading.qmd` and change its `title`, `url`, `tag`, `source`, `by` and `description`. |
 | Keep a draft unpublished | Start its file name with an underscore. |
 | Hide the "Sequence · Chapter N" line above a title | Add `hide-label: true` to the page's top block. The chapter keeps its number and its place in the list. |
 | Add a collapser | Wrap the text in `::: {.callout-note collapse="true" icon=false}` ... `:::` and give it a `## Title` line inside. |

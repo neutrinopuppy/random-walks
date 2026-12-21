@@ -113,6 +113,15 @@ code { color: $wt-title; background: rgba(115, 114, 108, .1); border-radius: 4px
 .wt-ch-t { display: block; margin-top: 4px; font-size: 26px; font-weight: 500; line-height: 1.25; color: $wt-title; }
 .wt-ch-d { display: block; margin-top: 6px; color: $wt-dim; }
 .wt-chapters a:hover .wt-ch-t { color: $wt-accent; }
+// the Additional reading page: each link is a white card laid out like a chapter row, with an arrow because it leaves the site
+.wt-reading { border-top: 0; }
+.wt-reading li { margin-top: 16px; background: #fff; border: 1px solid $wt-rule; border-radius: 10px; transition: border-color .15s ease; }
+.wt-reading li:hover { border-color: rgba($wt-accent, .5); }
+.wt-reading a { position: relative; padding: 22px 64px 24px 28px; }
+.wt-out { position: absolute; top: 22px; right: 24px; color: $wt-dim; transition: color .15s ease, translate .15s ease; }
+.wt-reading a:hover .wt-out { color: $wt-accent; translate: 2px -2px; }
+@media (prefers-reduced-motion: reduce) { .wt-reading li, .wt-out { transition: none; } }
+@media (max-width: 600px) { .wt-reading a { padding: 18px 52px 20px 20px; } .wt-out { top: 18px; right: 16px; } }
 // a sequence on the Textbook page: hidden until it has its first chapter
 .wt-series:not(:has(li)) { display: none; }
 .wt-series > h2 { margin-top: 56px; }

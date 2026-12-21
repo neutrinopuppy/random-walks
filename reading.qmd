@@ -1,0 +1,18 @@
+---
+title: "Additional reading"
+description: "Things written elsewhere that are worth your time."
+listing:
+  id: reading
+  template: assets/reading.ejs
+  # One entry per link, in the order they should appear. Copy an entry and change it.
+  contents:
+    - title: "A Visual Exploration of Gaussian Processes"
+      url: "https://distill.pub/2019/visual-exploration-gaussian-processes/"
+      tag: "Statistics"
+      source: "Distill, 2019"
+      by: "Jochen Görtler, Rebecca Kehlbeck and Oliver Deussen"
+      description: "Builds Gaussian processes up from the multivariate normal, with figures you can drag around."
+---
+
+::: {#reading}
+:::

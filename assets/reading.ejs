@@ -1,0 +1,15 @@
+```{=html}
+<ol class="wt-chapters wt-reading">
+<% for (const item of items) { %>
+<li>
+<a href="<%- item.url %>" target="_blank" rel="noopener">
+<span class="wt-ch-n"><%= item.tag %><% if (item.source) { %> · <%= item.source %><% } %></span>
+<span class="wt-ch-t"><%= item.title %></span>
+<% if (item.by || item.description) { %><span class="wt-ch-d"><% if (item.by) { %>By <%= item.by %>. <% } %><%= item.description || "" %></span><% } %>
+<svg class="wt-out" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<span class="visually-hidden">(opens another site)</span>
+</a>
+</li>
+<% } %>
+</ol>
+```
