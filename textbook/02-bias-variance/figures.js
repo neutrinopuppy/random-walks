@@ -125,15 +125,24 @@
     for (var i = 0; i <= 100; i++) { var cc = 1 + i / 20; d += (i ? "L" : "M") + X(cc).toFixed(1) + " " + Y((FX - cc) * (FX - cc) + VAR).toFixed(1); }
     svg("path", { d: d, fill: "none", stroke: C.vari, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, s);
 
+    // what the simulated rolls say, drawn over the formula's curve once the dice have been rolled
+    var meanTick = svg("line", { stroke: C.ink, "stroke-width": 1.5, display: "none" }, s);
+    var gSim = svg("g", {}, s);
+    var meanLab = svg("text", { "text-anchor": "middle", "class": "wt-note", display: "none" }, s);
     var drop = svg("line", { stroke: C.ink, "stroke-width": 1, opacity: .35 }, s);
     var dot = svg("circle", { r: 6, fill: C.vari, stroke: C.paper, "stroke-width": 2 }, s);
+    var simRing = svg("circle", { r: 8, fill: "none", stroke: C.ink, "stroke-width": 2, display: "none" }, s);
+    var keys = el("div", { "class": "wt-legend" }, root);
+    swatch(keys, "line", C.vari, "the formula");
+    swatch(keys, "dot", C.ink, "1,000 simulated rolls (after you roll)");
 
     var controls = el("div", { "class": "wt-controls" }, root);
     var sl = slider(controls, "Guess", 1, 6, 0.1, 5, update);
     var roll = el("button", { type: "button", "class": "wt-btn" }, controls, "Roll 1,000 dice and check");
     var read = el("p", { "class": "wt-readout", "aria-live": "polite" }, root);
     var sim = el("p", { "class": "wt-readout wt-readout-dim", "aria-live": "polite" }, root);
-    var r = rng(20261223);
+    var r = rng(20261223), rolls = null;                 // rolls: the average face and average squared face of the last 1,000
+    function simAt(c) { return rolls.m2 - 2 * c * rolls.m1 + c * c; }   // average of (face - c)^2 over those rolls
 
     function update(c) {
       var pen = (FX - c) * (FX - c), err = pen + VAR;
@@ -141,15 +150,26 @@
       drop.setAttribute("x1", X(c)); drop.setAttribute("x2", X(c)); drop.setAttribute("y1", Y(err)); drop.setAttribute("y2", Y(0));
       sl.out.textContent = c.toFixed(1);
       read.textContent = "Guess " + c.toFixed(1) + ": error = (3.5 − " + c.toFixed(1) + ")² + Var(e) = " + f2(pen) + " + 2.92 = " + f2(err);
-      sim.textContent = "";
+      if (!rolls) { sim.textContent = ""; return; }
+      simRing.setAttribute("cx", X(c)); simRing.setAttribute("cy", Y(simAt(c)));
+      sim.textContent = "1,000 simulated rolls: average squared miss at this guess = " + f2(simAt(c)) + " (the formula said " + f2(err) + "). The rolls averaged " + f2(rolls.m1) + ", which is where the dots bottom out.";
     }
     roll.addEventListener("click", function () {
-      var c = parseFloat(sl.input.value), sum = 0;
-      for (var i = 0; i < 1000; i++) { var face = 1 + Math.floor(r() * 6); sum += (face - c) * (face - c); }
-      sim.textContent = "1,000 simulated rolls: average squared miss = " + f2(sum / 1000) + " (the formula said " + f2((FX - c) * (FX - c) + VAR) + ")";
+      var s1 = 0, s2 = 0, i;
+      for (i = 0; i < 1000; i++) { var face = 1 + Math.floor(r() * 6); s1 += face; s2 += face * face; }
+      rolls = { m1: s1 / 1000, m2: s2 / 1000 };
+      gSim.innerHTML = "";
+      for (i = 0; i <= 10; i++) { var cc = 1 + i / 2; svg("circle", { cx: X(cc), cy: Y(simAt(cc)), r: 4, fill: C.ink, stroke: C.paper, "stroke-width": 2 }, gSim); }
+      var low = simAt(rolls.m1);                          // the simulated curve is lowest at the rolls' own average
+      meanTick.setAttribute("x1", X(rolls.m1)); meanTick.setAttribute("x2", X(rolls.m1));
+      meanTick.setAttribute("y1", Y(0)); meanTick.setAttribute("y2", Y(low));
+      meanLab.setAttribute("x", X(rolls.m1)); meanLab.setAttribute("y", Y(low) - 20);
+      meanLab.textContent = "the rolls averaged " + f2(rolls.m1);
+      [meanTick, meanLab, simRing].forEach(function (e) { e.removeAttribute("display"); });
+      update(parseFloat(sl.input.value));
     });
     update(5);
-    el("p", { "class": "wt-fig-cap" }, root, "A fair die: f = 3.5, and e is whatever the die does on top of that. Slide the guess around. Nothing gets under the dashed line.");
+    el("p", { "class": "wt-fig-cap" }, root, "A fair die: f = 3.5, and e is whatever the die does on top of that. Slide the guess around. Nothing gets under the dashed line. Then roll the dice: the dots are what 1,000 real-ish rolls say, and they sit lowest at the rolls’ own average.");
   }
 
   // ================================================================== 2. train many boxes

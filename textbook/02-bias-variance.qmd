@@ -3,6 +3,7 @@ title: "The bias-variance tradeoff, derived"
 description: "What do bias and variance mean intuitively?"
 chapter: 2
 topic: "Statistical learning"
+hide-label: true              # no "Chapter 2 · Statistical learning" line above the title
 resources:
   - "02-bias-variance/*"
 include-after-body:
@@ -10,14 +11,14 @@ include-after-body:
     <script src="02-bias-variance/figures.js" defer></script>
 ---
 
-Let’s say we want to get rich, so we want to predict things (say, stock prices). If we can tell whether a stock will go up or down (with enough confidence and edge that we make money even after transaction fees, time discounting, etc), we could get very rich.^[I’m going to treat money as an objective good here, which is of course a simplification, but if you have a problem with that please take it up with a philosopher instead]
+Let’s say we want to get rich, so we want to predict things (say, stock prices). If we can tell whether a stock will go up or down (with enough confidence and edge that we make money even after transaction fees, time discounting, etc), we could get very rich.^[I’m going to treat money as an objective good here, which is of course a simplification, but if you have a problem with that please take it up with a philosopher instead.]
 
 ::: {.callout-note collapse="true" icon=false}
 ## Side tangent: classification vs regression
 
-There are two main ways to try to solve the stock market. First, we could build a machine (we can even be ironic and call it a black box) that sorts stocks into groups (buy vs sell, or buy vs sell vs hold)^[or, gives us some concrete categories that are useful to understand our decision to buy/sell/hold, such as credit risk bracket, etc]. This is a classification problem, since we have discrete categories.
+There are two main ways to try to solve the stock market. First, we could build a machine (we can even be ironic and call it a black box) that sorts stocks into groups (buy vs sell, or buy vs sell vs hold)^[Or, gives us some concrete categories that are useful to understand our decision to buy/sell/hold, such as credit risk bracket, etc.]. This is a classification problem, since we have discrete categories.
 
-Second, we could build a black box that tells us how much the stock price will go up or down.^[or, tells us some continuous number related to our problem, such as stock volatility, or the underlying company’s profit, or the company’s default risk, etc] Then we can buy, sell, or hold the stocks based on that number. This is a regression problem, since we have continuous number outputs.
+Second, we could build a black box that tells us how much the stock price will go up or down.^[Or, tells us some continuous number related to our problem, such as stock volatility, or the underlying company’s profit, or the company’s default risk, etc.] Then we can buy, sell, or hold the stocks based on that number. This is a regression problem, since we have continuous number outputs.
 :::
 
 ## Building a black box
@@ -55,7 +56,7 @@ $$
 E[Y \mid X = x] = f(x) + E[e \mid X = x] = f(x) + 0.
 $$
 
-The error averages to 0 because $f$ is itself an average over all possible data $x$, perfectly calibrated to make that error zero.^[This basically means that “$Y=f(x)+e$” was never really an assumption so much as a way of splitting $Y$ into the part $x$ can tell us and the part it can't!]
+The error averages to 0 because $f$ is itself an average over the possible outputs for that data $x$, perfectly calibrated to make that error zero.^[This basically means that “$Y=f(x)+e$” was never really an assumption so much as a way of splitting $Y$ into the part $x$ can tell us and the part it can't!]
 
 Ok, so $f$ is the average. But is the average actually the best guess? Could some sneakier black box beat it?
 
@@ -95,7 +96,7 @@ $$
 \mathrm{Err} = E\big[(Y-\hat f(x))^2 \mid X = x\big]
 $$
 
-This is the expected value of the squared distance between the true output $Y$ and our black box’s prediction $\hat f(x)$.^[we use squared distance because it’s smooth, it’s always positive so we don’t have things cancelling out, and it’s a nice convention. Thanks math!]
+This is the expected value of the squared distance between the true output $Y$ and our black box’s prediction $\hat f(x)$.^[We use squared distance because it’s smooth, it’s always positive so we don’t have things cancelling out, and it’s a nice convention. Thanks math!]
 
 Now, let $Y$ (our true output) $= f(x) + e$ (idiosyncratic error). Like we said before, $f$ isn’t actually perfect, it's only “perfect”, so often we will have some difference $e$.
 
@@ -185,7 +186,9 @@ So, $\mathrm{Err}$ is just $\mathrm{Var}(\hat f) + \text{bias}^2(\hat f)$ (the $
 
 Basically, we see that total error = squared bias of $\hat f$ compared to $f$ + variance of $\hat f$ over the training data + error (possibly zero in ideal circumstances). Usually this just gets written as the more punchy “error = bias + variance.”
 
-This sum helps us isolate the effect of training data and function type. If we wanted a function to predict someone’s height based on their age, and we’d only shown basketball players, it might incorrectly assume that everyone is 6 feet tall at age 20; if we train a stock model on a recession, it might think prices are more likely to go down than up. These are variance issues, because they vary with the training data (also called estimation error). However, there’s also bias, which is more systematic: for example, if we assume that height and stock prices are exponential functions, we’ll probably get some errors too (which is why this is called model error). Both of these can be decreased with more data, as long as we stay above the idiosyncratic $\mathrm{Var}(e)$ bound. (Choosing a bunch of people makes it rarer for all of them to be basketball stars; testing lots of stocks over lots of time means they’re less likely to all go down.)
+This sum helps us isolate the effect of training data and function type. If we wanted a function to predict someone’s height based on their age, and we’d only shown basketball players, it might incorrectly assume that everyone is 6 feet tall at age 20; if we train a stock model on a recession, it might think prices are more likely to go down than up. These are variance issues, because they vary with the training data (also called estimation error), and it decreases with more data. (Choosing a bunch of people makes it rarer for all of them to be basketball stars; testing lots of stocks over lots of time means they’re less likely to all go down.)
+
+However, there’s also bias, which is more systematic: for example, if we assume that height and stock prices are exponential functions, we’ll probably get some errors too (which is why this is called model error).
 
 ## So, why are bias and variance even a tradeoff?
 
@@ -193,9 +196,21 @@ Can’t we just have both go to zero?
 
 Unfortunately, we can’t have our cake and eat it too (with a fixed amount of training data), because of a simple (but annoying) property of models called overfitting. If we have a small training set $T$ relative to the complexity of our model, the training set will influence the model more. Intuitively, our box is listening very hard to try to find the truth, but there's a lot of noise that it should ignore. (Not all companies are Enron, fortunately enough!) However, the only way to make a model less sensitive to noise is to make it less sensitive to data, and it needs the data to find the truth.
 
-We can see this with a simple comparison of extremes: if you ignore all the data and just guess zero every time, your variance is zero (your prediction doesn't depend on training data at all!) but your bias is probably really high. On the other hand, if you use a model that depends entirely on data (like just looking at the nearest input $x_{\text{close enough}}$ to your $x$, and giving the corresponding $y_{\text{close enough}}$ as your output), your variance will be super high (extremely sensitive to the training data) even if you do better on bias.
+We can see this with a simple comparison of extremes: if you ignore all the data and just guess zero every time, your variance is zero (your prediction doesn't depend on training data at all!) but your bias is probably really high. On the other hand, if you use a model that depends entirely on data, like just looking at the nearest input $x_{\text{close enough}}$ to your $x$, and giving the corresponding $y_{\text{close enough}}$ as your output, your variance will be super high (extremely sensitive to the training data) even if you do better on bias.
 
 ::: {#bv-knobs}
 :::
 
-For black boxes in general, the proof is beyond me (see the list below). But if you’re building a simple black box (aka doing linear regression), I’ll prove it (next week)!^[Basically, if our linear model has $p$ dials (one coefficient per feature), then every knob we add costs exactly one $\mathrm{Var}(e)$ of variance. (Even if the new predictor is per capita cheese consumption or the distance to the moon.) Meanwhile bias can only go down or stay put, and how far it goes down depends on the function and the feature. Which is something that will make more sense once I have more time to establish notation and such…]
+For black boxes in general, the proof is beyond me (although it’s been proven for a lot of specific models!)^[See Low (1995) and Derumigny and Schmidt-Hieber (2023) in the sources at the end.]. But if you’re building a simple black box (aka doing linear regression), I’ll prove it (next week)!^[Basically, if our linear model has $p$ dials (one coefficient per feature), then every knob we add costs exactly one $\mathrm{Var}(e)$ of variance. (Even if the new predictor is per capita cheese consumption or the distance to the moon.) Meanwhile bias can only go down or stay put, and how far it goes down depends on the function and the feature. Which is something that will make more sense once I have more time to establish notation and such…]
+
+## Sources
+
+For the decomposition itself:
+
+- Gareth James, Daniela Witten, Trevor Hastie, Robert Tibshirani and Jonathan Taylor, [*An Introduction to Statistical Learning, with Applications in Python*](https://www.statlearning.com) (Springer, 2023). Section 2.2.2, “The Bias-Variance Trade-Off”.
+- Trevor Hastie, Robert Tibshirani and Jerome Friedman, [*The Elements of Statistical Learning*](https://doi.org/10.1007/978-0-387-84858-7), 2nd edition (Springer, 2009). Section 7.3, “The Bias-Variance Decomposition”.
+
+For proofs that the tradeoff can’t be avoided in specific models:
+
+- Mark G. Low, [“Bias-variance tradeoffs in functional estimation problems”](https://doi.org/10.1214/aos/1176324624), *The Annals of Statistics* 23(3), 1995, pages 824 to 835.
+- Alexis Derumigny and Johannes Schmidt-Hieber, [“On lower bounds for the bias-variance trade-off”](https://doi.org/10.1214/23-AOS2279), *The Annals of Statistics* 51(4), 2023, pages 1510 to 1533.

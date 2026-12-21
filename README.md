@@ -22,6 +22,7 @@ computer, and you can fix a typo straight from GitHub's web editor.
 | Add club material | Copy `materials/2026-12-07-example-handout.qmd` and set its `date`. Newest is listed first. |
 | Share a PDF or slides | Put the file next to the page and link it: `[Slides](slides.pdf)`. |
 | Remove the samples | Delete the two sample chapters and the example handout once you have real pages. |
+| Hide the "Chapter N · Topic" line above a title | Add `hide-label: true` to the page's top block. The chapter keeps its number and its place in the list. |
 | Add a collapser | Wrap the text in `::: {.callout-note collapse="true" icon=false}` ... `:::` and give it a `## Title` line inside. |
 | Put a picture in the margin | Wrap the image in `::: {.column-margin}` ... `:::`. For two side by side, add `::: {.wt-boxes}` inside it. |
 | Add an interactive figure | Put an empty `::: {#some-id}` ... `:::` where it goes. A script in a folder next to the chapter draws into it: see `textbook/02-bias-variance/figures.js`, which the chapter loads from its top block. |

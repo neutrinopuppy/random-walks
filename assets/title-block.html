@@ -1,7 +1,8 @@
 <header id="title-block-header" class="quarto-title-block wt-head">
 <div class="wt-plate" aria-hidden="true"><img src="$plate$" alt="" width="5376" height="1008"></div>
 <div class="wt-card">
-$if(chapter)$
+$if(hide-label)$
+$elseif(chapter)$
 <p class="wt-eyebrow">Chapter $chapter$$if(topic)$ · $topic$$endif$</p>
 $elseif(topic)$
 <p class="wt-eyebrow">$topic$</p>
