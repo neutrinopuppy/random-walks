@@ -1,0 +1,201 @@
+---
+title: "The bias-variance tradeoff, derived"
+description: "What do bias and variance mean intuitively?"
+chapter: 2
+topic: "Statistical learning"
+resources:
+  - "02-bias-variance/*"
+include-after-body:
+  text: |
+    <script src="02-bias-variance/figures.js" defer></script>
+---
+
+Let’s say we want to get rich, so we want to predict things (say, stock prices). If we can tell whether a stock will go up or down (with enough confidence and edge that we make money even after transaction fees, time discounting, etc), we could get very rich.^[I’m going to treat money as an objective good here, which is of course a simplification, but if you have a problem with that please take it up with a philosopher instead]
+
+::: {.callout-note collapse="true" icon=false}
+## Side tangent: classification vs regression
+
+There are two main ways to try to solve the stock market. First, we could build a machine (we can even be ironic and call it a black box) that sorts stocks into groups (buy vs sell, or buy vs sell vs hold)^[or, gives us some concrete categories that are useful to understand our decision to buy/sell/hold, such as credit risk bracket, etc]. This is a classification problem, since we have discrete categories.
+
+Second, we could build a black box that tells us how much the stock price will go up or down.^[or, tells us some continuous number related to our problem, such as stock volatility, or the underlying company’s profit, or the company’s default risk, etc] Then we can buy, sell, or hold the stocks based on that number. This is a regression problem, since we have continuous number outputs.
+:::
+
+## Building a black box
+
+Let’s say we build such a black box. There are a lot of ways to do it! We want to figure out which way will be most accurate (have the least error). Let’s say we have a bunch of inputs $x$ and outputs $y$, and we train a black box on some subset of that data called $T$ (I’m very creative, I know). For the sake of hypotheticals, let’s call a “perfect” function predicting $y$ based on $x$ $f(x)$, and we can call our black box $\hat f$.
+
+::: {.column-margin}
+::: {.wt-boxes}
+![“perfect” $f$](02-bias-variance/box-f.svg){fig-alt="A shiny white box with two dials, sparkles above it, sitting inside a pair of quotation marks."}
+
+![$\hat f$ (get it???)](02-bias-variance/box-fhat.svg){fig-alt="A black box with two dials for eyes, wearing an orange top hat."}
+:::
+:::
+
+### Why are these different?
+
+- $\hat f$ has finite training data! (We don’t know everything, unfortunately, so $\hat f$ can never be quite as good as $f$.)
+- We’re building $\hat f$ in a certain way, whereas $f$ is a “true” black box, where we have no clue what it is (which is why it’s our ideal/“perfect” function)
+
+### Why is “perfect” in quotes?
+
+- There are still some factors that might not be measured in $x$! For stocks, maybe we only want to predict next-day returns based on previous-day prices (and nothing else). There are multiple stocks at the same price on the previous day that have different next-day returns! So even the “perfect” $f$ will be wrong sometimes. This is the sort of issue that can be improved by adding more features (basically, more dimensions of $x$).
+- There can also be some randomness to the output $y$. For example, if we're rolling a perfectly random die (which maybe doesn’t exist in the real world, but as a good mathematician I’ll ignore the effect of physics and determinism for a bit), the best prediction of the roll we can get is just guessing the average roll (3.5). (Or, if I want to malign the physicists a bit less, quantum effects are pretty random!)
+
+::: {.callout-note collapse="true" icon=false}
+## What actually is our “perfect” $f$?
+
+Let me propose doing something stupid: take your input $x$ and the true probability distribution over that input. Take the average output given that input, and just use that! (So, formally, let $f(x) = E[Y \mid X=x]$.)
+
+So if we're predicting today's return from yesterday's closing price, $f(\$50)$ means take every stock that could close at exactly \$50 yesterday, and average what they all did today. (Of course, with infinite data and a perfect probability distribution, this is super easy! Unfortunately we don’t have that in real life…)
+
+Why does this work? We said earlier that $Y = f(x) + e$ (error, yay!). If we take the average of both sides among cases with input $x$:
+
+$$
+E[Y \mid X = x] = f(x) + E[e \mid X = x] = f(x) + 0.
+$$
+
+The error averages to 0 because $f$ is itself an average over all possible data $x$, perfectly calibrated to make that error zero.^[This basically means that “$Y=f(x)+e$” was never really an assumption so much as a way of splitting $Y$ into the part $x$ can tell us and the part it can't!]
+
+Ok, so $f$ is the average. But is the average actually the best guess? Could some sneakier black box beat it?
+
+Let's check! Fix an input $x$, and let's say a different box guesses some number $c$ there instead of $f(x)$. (Any number at all. No training sets this time, so the only random thing left is $e$.) Its error is
+
+$$
+E[(Y - c)^2 \mid X = x] = E[(f(x) - c + e)^2 \mid X = x],
+$$
+
+which is the same shape as before, so we do the same thing:
+
+$$
+= (f(x) - c)^2 + 2\,(f(x) - c)\,E[e \mid X = x] + E[e^2 \mid X = x].
+$$
+
+The middle term is just zero (since $e$ averages to zero at $x$, and $f(x)-c$ is a constant we can pull out), and the last term is $\mathrm{Var}(e)$ again. So
+
+$$
+E[(Y - c)^2 \mid X = x] = (f(x) - c)^2 + \mathrm{Var}(e).
+$$
+
+The first term is a square, so the smallest it can be is zero, and that only happens when $c=f(x)$. Any other guess, at any input, pays $\mathrm{Var}(e)$ plus a penalty for how far it sits from $f$.
+
+::: {#bv-guess}
+:::
+
+So $f$ is “perfect” because nothing beats it.^[Nothing beats it for squared error, that is. If we measured wrongness by plain distance $|Y-c|$ instead, the best guess turns out to be the median rather than the average!] And $\mathrm{Var}(e)$ is the floor, the error we'd still have even with the “perfect” box.
+:::
+
+## How wrong are we?
+
+Ok, so let’s calculate how wrong we are! The difference between $f$ and $\hat f$ is that $\hat f$ does not know everything. Instead, we give $\hat f$ some training set $T$. Let’s look at how much worse than perfect this makes things.
+
+Specifically, let’s look at what would happen for some input $x$ in the set of all possible inputs $X$ (let’s say $Y$ is the space of our true outputs). So, as one example, we put in a stock ($x$) and look at the average distance from the true price tomorrow ($Y$) to our prediction ($\hat f(x)$).
+
+$$
+\mathrm{Err} = E\big[(Y-\hat f(x))^2 \mid X = x\big]
+$$
+
+This is the expected value of the squared distance between the true output $Y$ and our black box’s prediction $\hat f(x)$.^[we use squared distance because it’s smooth, it’s always positive so we don’t have things cancelling out, and it’s a nice convention. Thanks math!]
+
+Now, let $Y$ (our true output) $= f(x) + e$ (idiosyncratic error). Like we said before, $f$ isn’t actually perfect, it's only “perfect”, so often we will have some difference $e$.
+
+Here, let’s highlight our assumptions! Constant variance (which is, unsurprisingly, very very very often broken by stock markets) & error independent of $X$ (which is also very often broken!)
+
+Plugging this in,
+
+$$
+\mathrm{Err} = E\big[(f(x)-\hat f(x) + e)^2\big]
+$$
+
+This looks a bit ugly, so let’s make it worse! We can define $\mu = E[\hat f(x) \mid X=x]$ over all training sets $T$ (the expected value of the output of all the different versions of our black box at our input $x$, averaged over all the possible ways we tuned the box).
+
+Adding this in,
+
+$$
+\begin{aligned}
+&= E\big[(f(x) - \mu + \mu - \hat f(x) + e)^2\big] \\[6pt]
+&= E\big[(f(x) - \mu)^2 + (\mu - \hat f(x))^2 + e^2 \\
+&\qquad + 2e\,(f(x) - \mu) + 2e\,(\mu - \hat f(x)) \\
+&\qquad + 2\,(f(x) - \mu)(\mu - \hat f(x))\big] \\[6pt]
+&= E\big[(f(x) - \mu)^2\big] + E\big[(\mu - \hat f(x))^2\big] + E\big[e^2\big] \\
+&\qquad + E\big[2e\,(f(x) - \mu)\big] + E\big[2e\,(\mu - \hat f(x))\big] \\
+&\qquad + E\big[2\,(f(x) - \mu)(\mu - \hat f(x))\big]
+\end{aligned}
+$$
+
+$E\big[(f(x) - \mu)^2\big] = (f(x) - \mu)^2$ when we assume $X=x$ (Both are constant once $x$ is fixed! The only reason this trick doesn't work on $\hat f(x)$ is because $\hat f$ is secretly a function also of the training set $T$.)
+
+$E\big[(\mu - \hat f(x))^2\big] = \mathrm{Var}(\hat f)$ (by the definition of variance, variance is average squared distance from the mean, and we define $\mu = E[\hat f(x)]$, aka the mean!)
+
+$E\big[e^2\big] = \mathrm{Var}(e)$
+
+$E\big[2e\,(f(x) - \mu)\big] = 2\,E[e]\,(f(x) - \mu)$ (since second term constant) $= 0$ since $E[e] = 0$
+
+$E\big[2e\,(\mu - \hat f(x))\big] = 2\mu\,E[e] - 2\,E[e\hat f] = 0 - 2\,E[e]\,E[\hat f]$ (assuming independence) $= 0$
+
+$E\big[2\,(f(x) - \mu)(\mu - \hat f(x))\big] = 2\,(f(x) - \mu)$ (since constant, we pull it out) $E[\mu - \hat f(x)] = 0$ since $E[\mu - \hat f(x)] = 0$ by definition ($E[\hat f(x)] = \mu$)
+
+So,
+
+$$
+\mathrm{Err} = \mathrm{Var}(\hat f) + (f(x) - \mu)^2 + \mathrm{Var}(e)
+$$
+
+## Three ways to be wrong
+
+It turns out that there’s three ways to measure the wrong-ness! (And they’re all always positive, and can’t cancel out…)
+
+The first term, $E\big[(\mu - \hat f(x))^2\big]$, is the average squared distance from $\hat f(x)$ to $\mu$ (the average squared distance from a prediction to the average prediction over all training sets). Instinctively, this seems to measure how sensitive a function is to the data it’s given. We call this the variance of $\hat f$. For our black box, we want this to be as low as possible (so, even if we have some unlucky choice of training data, our predictions don’t vary as much).
+
+$(f(x) - \mu)^2$ is the squared distance between the true function and the average prediction over all training sets. If this is high, it means we consistently overestimate or underestimate the true value (maybe our black box is too optimistic or pessimistic). We call this the bias of $\hat f$ (since it measures, well, how biased we are up or down compared to the true values). Obviously, we’d also like this to be as low as possible for accurate predictions.
+
+The last term, $E\big[e^2\big]$, is just the variance of $e$. (We know $\mathrm{Var}(e) = E[e^2] - E[e]^2$, and since the expected value $E[e]$ is 0, the variance is just the first term!) This measures, even if we know the perfect function of the input, how wrong that would be. (For example, if we only measure temperature as a function of sunlight, we leave out the effect of humidity or random wind effects; $e$ is partially a factor of missing predictors and partially of almost-impossible-to-measure random conditions.)
+
+::: {#bv-boxes}
+:::
+
+::: {.callout-note collapse="true" icon=false}
+## Sidenote: what if $e = 0$?
+
+If we assume instead that $f$ can perfectly predict $y$, so $e=0$ (for example, we’re not rolling a die or doing anything to introduce unpredictable elements, which in the real world is basically impossible), our “perfect” black box really is perfect, and we instead get $Y = f(x)$:
+
+$$
+\mathrm{Err} = E\big[(f(x)-\hat f(x))^2\big]
+$$
+
+Define $\mu = E[\hat f(x)]$ over all training sets $T$
+
+$$
+\begin{aligned}
+&= E\big[(f(x) - \mu + \mu - \hat f(x))^2\big] \\[4pt]
+&= E\big[(f(x) - \mu)^2 + (\mu - \hat f(x))^2 + 2\,(f(x) - \mu)(\mu - \hat f(x))\big] \\[4pt]
+&= E\big[(f(x) - \mu)^2\big] + E\big[(\mu - \hat f(x))^2\big] \\
+&\qquad + E\big[2\,(f(x) - \mu)(\mu - \hat f(x))\big]
+\end{aligned}
+$$
+
+$E\big[(f(x) - \mu)^2\big] = \text{bias}^2 = (f(x) - \mu)^2$ when we assume $X=x$ (both are constant, because $\hat f$ is secretly a function also of the training set $T$)
+
+$E\big[(\mu - \hat f(x))^2\big] = \mathrm{Var}(\hat f)$ (by the definition of variance, variance is average squared distance from the mean, and we define $\mu = E[\hat f(x)]$)
+
+$E\big[2\,(f(x) - \mu)(\mu - \hat f(x))\big] = 2\,(f(x) - \mu)$ (since constant, we pull it out) $E[\mu - \hat f(x)] = 0$ since $E[\mu - \hat f(x)] = 0$ by definition ($E[\hat f(x)] = \mu$)
+
+So, $\mathrm{Err}$ is just $\mathrm{Var}(\hat f) + \text{bias}^2(\hat f)$ (the $\mathrm{Var}(e)$ term is 0!)
+:::
+
+Basically, we see that total error = squared bias of $\hat f$ compared to $f$ + variance of $\hat f$ over the training data + error (possibly zero in ideal circumstances). Usually this just gets written as the more punchy “error = bias + variance.”
+
+This sum helps us isolate the effect of training data and function type. If we wanted a function to predict someone’s height based on their age, and we’d only shown basketball players, it might incorrectly assume that everyone is 6 feet tall at age 20; if we train a stock model on a recession, it might think prices are more likely to go down than up. These are variance issues, because they vary with the training data (also called estimation error). However, there’s also bias, which is more systematic: for example, if we assume that height and stock prices are exponential functions, we’ll probably get some errors too (which is why this is called model error). Both of these can be decreased with more data, as long as we stay above the idiosyncratic $\mathrm{Var}(e)$ bound. (Choosing a bunch of people makes it rarer for all of them to be basketball stars; testing lots of stocks over lots of time means they’re less likely to all go down.)
+
+## So, why are bias and variance even a tradeoff?
+
+Can’t we just have both go to zero?
+
+Unfortunately, we can’t have our cake and eat it too (with a fixed amount of training data), because of a simple (but annoying) property of models called overfitting. If we have a small training set $T$ relative to the complexity of our model, the training set will influence the model more. Intuitively, our box is listening very hard to try to find the truth, but there's a lot of noise that it should ignore. (Not all companies are Enron, fortunately enough!) However, the only way to make a model less sensitive to noise is to make it less sensitive to data, and it needs the data to find the truth.
+
+We can see this with a simple comparison of extremes: if you ignore all the data and just guess zero every time, your variance is zero (your prediction doesn't depend on training data at all!) but your bias is probably really high. On the other hand, if you use a model that depends entirely on data (like just looking at the nearest input $x_{\text{close enough}}$ to your $x$, and giving the corresponding $y_{\text{close enough}}$ as your output), your variance will be super high (extremely sensitive to the training data) even if you do better on bias.
+
+::: {#bv-knobs}
+:::
+
+For black boxes in general, the proof is beyond me (see the list below). But if you’re building a simple black box (aka doing linear regression), I’ll prove it (next week)!^[Basically, if our linear model has $p$ dials (one coefficient per feature), then every knob we add costs exactly one $\mathrm{Var}(e)$ of variance. (Even if the new predictor is per capita cheese consumption or the distance to the moon.) Meanwhile bias can only go down or stay put, and how far it goes down depends on the function and the feature. Which is something that will make more sense once I have more time to establish notation and such…]

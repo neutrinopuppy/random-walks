@@ -22,6 +22,9 @@ computer, and you can fix a typo straight from GitHub's web editor.
 | Add club material | Copy `materials/2026-12-07-example-handout.qmd` and set its `date`. Newest is listed first. |
 | Share a PDF or slides | Put the file next to the page and link it: `[Slides](slides.pdf)`. |
 | Remove the samples | Delete the two sample chapters and the example handout once you have real pages. |
+| Add a collapser | Wrap the text in `::: {.callout-note collapse="true" icon=false}` ... `:::` and give it a `## Title` line inside. |
+| Put a picture in the margin | Wrap the image in `::: {.column-margin}` ... `:::`. For two side by side, add `::: {.wt-boxes}` inside it. |
+| Add an interactive figure | Put an empty `::: {#some-id}` ... `:::` where it goes. A script in a folder next to the chapter draws into it: see `textbook/02-bias-variance/figures.js`, which the chapter loads from its top block. |
 
 The top block of a chapter:
 
@@ -56,6 +59,8 @@ quarto preview
   that are missing. Each page gets its own ranges, seeded from its path. To change the ink, edit `INK`, change
   `$wt-accent` in `assets/theme.scss` to match, and run `python3 tools/plates.py --force`.
 - `tools/plate.lua`: points each page at its header image and adds the previous/next chapter links.
+- `textbook/<chapter>/`: a chapter's own pictures and its figure script, when it has any. The figures' shared look
+  (cards, buttons, sliders, legends) is in the last section of `assets/theme.scss`.
 - `.github/workflows/publish.yml`: the automatic rebuild.
 
 ## Known limits

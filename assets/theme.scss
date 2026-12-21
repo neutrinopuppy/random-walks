@@ -74,6 +74,8 @@ main.content { padding-top: 0 !important; margin-top: 0 !important; }
 main.content { padding-bottom: 72px; }
 main.content > h2, main.content section.level2 > h2 { margin: 48px 0 0; padding: 0; border: 0; font-size: 26px; line-height: 1.25; }
 main.content h3 { margin: 36px 0 0; font-size: 21px; line-height: 1.3; }
+// a first section that follows an opening paragraph or box still gets its space (Quarto zeroes it otherwise)
+main.content > header ~ p ~ section.level2:first-of-type > h2:nth-child(1), main.content > header ~ div ~ section.level2:first-of-type > h2:nth-child(1) { margin-top: 48px; }
 main.content p { margin: 20px 0 0; }
 .katex { font-size: 1.1em; }
 .katex-display, .math.display { margin: 24px 0 0; overflow-x: auto; overflow-y: hidden; }
@@ -116,4 +118,90 @@ code { color: $wt-title; background: rgba(115, 114, 108, .1); border-radius: 4px
 @media (max-width: 820px) {
   .wt-card { margin: 0 -20px; padding: 36px 20px 0; }
   .katex-display { font-size: .88em; }   // wide formulas scroll sideways on a phone; this keeps most of them whole
+}
+
+// ---------------------------------------------------------------- lists in chapter text
+// (plain lists only: the chapter list and Quarto's own lists carry a class and keep their own spacing)
+main.content ul:not([class]), main.content ol:not([class]) { margin: 14px 0 0; padding-left: 1.4em; }
+main.content :is(ul, ol):not([class]) > li + li { margin-top: 8px; }
+main.content :is(ul, ol):not([class]) > li > p:first-child { margin-top: 0; }
+
+// ---------------------------------------------------------------- collapsers (Quarto callouts)
+// Written in a chapter as  ::: {.callout-note collapse="true" icon=false}  with a "## Title" line inside.
+main.content div.callout { margin: 28px 0 0 !important; padding: 0; background: #fff; border: 1px solid $wt-rule !important; border-radius: 10px; color: inherit; overflow: hidden; }
+main.content div.callout > .callout-header { padding: 16px 24px !important; background: transparent !important; border: 0 !important; font-family: $wt-sans; font-size: 15px !important; font-weight: 500; line-height: 1.4; color: $wt-accent; cursor: pointer; }
+main.content div.callout > .callout-header .callout-icon-container { display: none; }
+main.content div.callout > .callout-header .callout-title-container { margin: 0; padding: 0; }
+main.content div.callout > .callout-header .callout-toggle { opacity: .7; }
+main.content div.callout .callout-body-container.callout-body { padding: 0 24px 24px !important; font-size: 1rem !important; font-weight: 400; }
+main.content div.callout .callout-body > :first-child { margin-top: 2px !important; }
+main.content div.callout .callout-body > :last-child { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+main.content div.callout .wt-fig { background: $wt-paper; }
+
+// ---------------------------------------------------------------- pictures in the margin
+// Two small pictures side by side:  ::: {.column-margin}  then  ::: {.wt-boxes}  around two images.
+.column-margin { font-family: $wt-sans; font-size: 13.5px; line-height: 1.5; color: $wt-dim; }
+.wt-boxes { display: flex; gap: 12px; align-items: flex-start; margin: 6px 0 0; }
+.wt-boxes > .quarto-figure { flex: 1 1 0; margin: 0; }
+.wt-boxes figure { margin: 0; text-align: center; }
+.wt-boxes figure p { margin: 0; }
+.wt-boxes img { width: 100%; max-width: 140px; height: auto; }
+.wt-boxes figcaption { margin: 2px 0 0; font-family: $wt-sans; font-size: 13px; line-height: 1.35; color: $wt-dim; text-align: center; }
+
+// ---------------------------------------------------------------- interactive figures
+// The figures themselves are drawn by a small script next to each chapter; this is their shared look.
+.wt-fig { margin: 28px 0 0; padding: 20px 24px 18px; background: #fff; border: 1px solid $wt-rule; border-radius: 10px;
+  font-family: $wt-sans; font-size: 14px; line-height: 1.45; color: $wt-ink; }
+.wt-fig p { margin: 0; }
+.wt-fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+.wt-fig .wt-fig-title { margin: 0 0 12px; font-weight: 500; font-size: 14px; letter-spacing: .01em; color: $wt-accent; }
+.wt-fig .wt-fig-cap { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid $wt-rule; font-size: 13.5px; color: $wt-dim; }
+.wt-fig .wt-tick { font: 12px $wt-sans; fill: $wt-dim; font-variant-numeric: tabular-nums; }
+.wt-fig .wt-axis { font: 13px $wt-sans; fill: $wt-dim; }
+.wt-fig .wt-note { font: 500 12.5px $wt-sans; fill: $wt-title; }
+.wt-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 0 0 12px; }
+.wt-fig svg + .wt-controls, .wt-legend + .wt-controls { margin-top: 12px; }
+.wt-btn { font: 500 14px $wt-sans; padding: 7px 14px; border-radius: 8px; border: 1px solid rgba(31, 30, 29, .22); background: $wt-paper; color: $wt-title; cursor: pointer; }
+.wt-btn:hover { border-color: $wt-accent; color: $wt-accent; }
+.wt-btn.is-primary { background: $wt-accent; border-color: $wt-accent; color: #fff; }
+.wt-btn.is-primary:hover { background: $wt-accent-hover; border-color: $wt-accent-hover; color: #fff; }
+.wt-btn:focus-visible, .wt-seg-btn:focus-visible, .wt-col:focus-visible { outline: 2px solid $wt-accent; outline-offset: 2px; }
+.wt-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.wt-seg-btn { font: 500 13.5px $wt-sans; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(31, 30, 29, .22); background: transparent; color: $wt-ink; cursor: pointer; }
+.wt-seg-btn:hover { border-color: $wt-accent; color: $wt-accent; }
+.wt-seg-btn[aria-pressed="true"] { background: $wt-title; border-color: $wt-title; color: #fff; }
+.wt-slider { display: inline-flex; align-items: center; gap: 10px; margin: 0; }
+.wt-slider input[type="range"] { width: 150px; accent-color: $wt-accent; }
+.wt-slider output { min-width: 2.2em; font-weight: 500; color: $wt-title; font-variant-numeric: tabular-nums; }
+.wt-count { color: $wt-dim; font-variant-numeric: tabular-nums; }
+.wt-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; color: $wt-ink; font-size: 13.5px; }
+.wt-controls + .wt-legend { margin: 0 0 10px; }
+.wt-key { display: inline-flex; align-items: center; gap: 7px; font-variant-numeric: tabular-nums; }
+.wt-key-total { font-weight: 500; color: $wt-title; }
+.wt-swatch { display: inline-block; flex: none; }
+.wt-swatch-block { width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
+.wt-swatch-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); opacity: .6; }
+.wt-swatch-line { width: 20px; height: 0; border-top: 2.5px solid var(--c); }
+.wt-swatch-faint { width: 20px; height: 0; border-top: 2px solid var(--c); opacity: .35; }
+.wt-swatch-dash { width: 20px; height: 0; border-top: 2px dashed var(--c); }
+.wt-fig .wt-stack-label { margin: 14px 0 6px; color: $wt-dim; font-size: 13.5px; }
+.wt-stack { display: flex; gap: 2px; height: 20px; }
+.wt-stack-seg { height: 100%; min-width: 2px; transition: width .25s ease; }
+.wt-stack-seg:last-child, .wt-stack-seg:has(+ [style*="display: none"]):not(:has(+ .wt-stack-seg:not([style*="display: none"]))) { border-radius: 0 4px 4px 0; }
+.wt-fig .wt-readout { margin: 10px 0 0; font-size: 14px; color: $wt-title; font-variant-numeric: tabular-nums; min-height: 1.45em; }
+.wt-fig .wt-readout-dim { margin-top: 2px; color: $wt-dim; }
+.wt-drag { cursor: ew-resize; touch-action: pan-y; }
+.wt-col { cursor: pointer; outline: none; }
+.wt-col rect:not([fill="transparent"]), .wt-col path { transition: opacity .15s ease; }
+.wt-plot:has(.wt-col.is-picked) .wt-col:not(.is-picked) rect:not([fill="transparent"]),
+.wt-plot:has(.wt-col.is-picked) .wt-col:not(.is-picked) path { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .wt-stack-seg, .wt-col rect, .wt-col path { transition: none; } }
+@media (max-width: 820px) {
+  .wt-fig { padding: 16px 16px 14px; }
+  .wt-slider input[type="range"] { width: 120px; }
+}
+@media (max-width: 600px) {   // the drawings shrink with the screen, so their labels are set larger to stay readable
+  .wt-fig .wt-tick { font-size: 18px; }
+  .wt-fig .wt-axis { font-size: 19px; }
+  .wt-fig .wt-note { font-size: 18px; }
 }
