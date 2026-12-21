@@ -147,6 +147,7 @@ main.content div.callout .wt-fig { background: $wt-paper; }
 .wt-boxes figure p { margin: 0; }
 .wt-boxes img { width: 100%; max-width: 140px; height: auto; }
 .wt-boxes figcaption { margin: 2px 0 0; font-family: $wt-sans; font-size: 13px; line-height: 1.35; color: $wt-dim; text-align: center; }
+.wt-boxes figcaption .wt-small { font-size: 11px; }
 
 // ---------------------------------------------------------------- interactive figures
 // The figures themselves are drawn by a small script next to each chapter; this is their shared look.

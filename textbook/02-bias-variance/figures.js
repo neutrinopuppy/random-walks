@@ -1,6 +1,5 @@
 // Interactive figures for the bias-variance chapter.
 // Plain JavaScript, no libraries. Each figure fills an empty <div> in the chapter:
-//   <div id="bv-guess"></div>   the die-guess slider
 //   <div id="bv-boxes"></div>   train many black boxes, watch bias and variance
 //   <div id="bv-knobs"></div>   error by number of knobs, with data and noise sliders
 // To change the wording on a figure, search this file for the text and edit it.
@@ -102,77 +101,7 @@
     return item;
   }
 
-  // ================================================================== 1. guess the die
-  function initGuess(root) {
-    figure(root, "Try to beat the average");
-    var FX = 3.5, VAR = 35 / 12;
-    var W = 600, H = 230, m = { l: 44, r: 16, t: 14, b: 38 };
-    var X = function (c) { return m.l + (c - 1) / 5 * (W - m.l - m.r); };
-    var Y = function (v) { return m.t + (1 - v / 10) * (H - m.t - m.b); };
-    var s = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Expected squared error of guessing c for a fair die roll. The curve is lowest at c = 3.5, where it equals the variance of the die, about 2.92." }, root);
-
-    [0, 2.5, 5, 7.5, 10].forEach(function (v) {
-      svg("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: C.grid, "stroke-width": 1 }, s);
-      var t = svg("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end", "class": "wt-tick" }, s); t.textContent = v;
-    });
-    for (var c = 1; c <= 6; c++) { var t = svg("text", { x: X(c), y: H - m.b + 18, "text-anchor": "middle", "class": "wt-tick" }, s); t.textContent = c; }
-    var xl = svg("text", { x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle", "class": "wt-axis" }, s); xl.textContent = "our guess, c";
-
-    svg("line", { x1: m.l, x2: W - m.r, y1: Y(VAR), y2: Y(VAR), stroke: C.dim, "stroke-width": 1.5, "stroke-dasharray": "6 4" }, s);
-    var fl = svg("text", { x: W - m.r, y: Y(VAR) + 16, "text-anchor": "end", "class": "wt-note" }, s); fl.textContent = "the floor: Var(e) ≈ 2.92";
-
-    var d = "";
-    for (var i = 0; i <= 100; i++) { var cc = 1 + i / 20; d += (i ? "L" : "M") + X(cc).toFixed(1) + " " + Y((FX - cc) * (FX - cc) + VAR).toFixed(1); }
-    svg("path", { d: d, fill: "none", stroke: C.vari, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, s);
-
-    // what the simulated rolls say, drawn over the formula's curve once the dice have been rolled
-    var meanTick = svg("line", { stroke: C.ink, "stroke-width": 1.5, display: "none" }, s);
-    var gSim = svg("g", {}, s);
-    var meanLab = svg("text", { "text-anchor": "middle", "class": "wt-note", display: "none" }, s);
-    var drop = svg("line", { stroke: C.ink, "stroke-width": 1, opacity: .35 }, s);
-    var dot = svg("circle", { r: 6, fill: C.vari, stroke: C.paper, "stroke-width": 2 }, s);
-    var simRing = svg("circle", { r: 8, fill: "none", stroke: C.ink, "stroke-width": 2, display: "none" }, s);
-    var keys = el("div", { "class": "wt-legend" }, root);
-    swatch(keys, "line", C.vari, "the formula");
-    swatch(keys, "dot", C.ink, "1,000 simulated rolls (after you roll)");
-
-    var controls = el("div", { "class": "wt-controls" }, root);
-    var sl = slider(controls, "Guess", 1, 6, 0.1, 5, update);
-    var roll = el("button", { type: "button", "class": "wt-btn" }, controls, "Roll 1,000 dice and check");
-    var read = el("p", { "class": "wt-readout", "aria-live": "polite" }, root);
-    var sim = el("p", { "class": "wt-readout wt-readout-dim", "aria-live": "polite" }, root);
-    var r = rng(20261223), rolls = null;                 // rolls: the average face and average squared face of the last 1,000
-    function simAt(c) { return rolls.m2 - 2 * c * rolls.m1 + c * c; }   // average of (face - c)^2 over those rolls
-
-    function update(c) {
-      var pen = (FX - c) * (FX - c), err = pen + VAR;
-      dot.setAttribute("cx", X(c)); dot.setAttribute("cy", Y(err));
-      drop.setAttribute("x1", X(c)); drop.setAttribute("x2", X(c)); drop.setAttribute("y1", Y(err)); drop.setAttribute("y2", Y(0));
-      sl.out.textContent = c.toFixed(1);
-      read.textContent = "Guess " + c.toFixed(1) + ": error = (3.5 − " + c.toFixed(1) + ")² + Var(e) = " + f2(pen) + " + 2.92 = " + f2(err);
-      if (!rolls) { sim.textContent = ""; return; }
-      simRing.setAttribute("cx", X(c)); simRing.setAttribute("cy", Y(simAt(c)));
-      sim.textContent = "1,000 simulated rolls: average squared miss at this guess = " + f2(simAt(c)) + " (the formula said " + f2(err) + "). The rolls averaged " + f2(rolls.m1) + ", which is where the dots bottom out.";
-    }
-    roll.addEventListener("click", function () {
-      var s1 = 0, s2 = 0, i;
-      for (i = 0; i < 1000; i++) { var face = 1 + Math.floor(r() * 6); s1 += face; s2 += face * face; }
-      rolls = { m1: s1 / 1000, m2: s2 / 1000 };
-      gSim.innerHTML = "";
-      for (i = 0; i <= 10; i++) { var cc = 1 + i / 2; svg("circle", { cx: X(cc), cy: Y(simAt(cc)), r: 4, fill: C.ink, stroke: C.paper, "stroke-width": 2 }, gSim); }
-      var low = simAt(rolls.m1);                          // the simulated curve is lowest at the rolls' own average
-      meanTick.setAttribute("x1", X(rolls.m1)); meanTick.setAttribute("x2", X(rolls.m1));
-      meanTick.setAttribute("y1", Y(0)); meanTick.setAttribute("y2", Y(low));
-      meanLab.setAttribute("x", X(rolls.m1)); meanLab.setAttribute("y", Y(low) - 20);
-      meanLab.textContent = "the rolls averaged " + f2(rolls.m1);
-      [meanTick, meanLab, simRing].forEach(function (e) { e.removeAttribute("display"); });
-      update(parseFloat(sl.input.value));
-    });
-    update(5);
-    el("p", { "class": "wt-fig-cap" }, root, "A fair die: f = 3.5, and e is whatever the die does on top of that. Slide the guess around. Nothing gets under the dashed line. Then roll the dice: the dots are what 1,000 real-ish rolls say, and they sit lowest at the rolls’ own average.");
-  }
-
-  // ================================================================== 2. train many boxes
+  // ================================================================== 1. train many boxes
   function initBoxes(root) {
     figure(root, "Train a lot of black boxes");
     var SIG = 0.3, GRID = 101, NS_OPTS = [8, 12, 20, 40, 80, 160];
@@ -357,7 +286,7 @@
     el("p", { "class": "wt-fig-cap" }, root, "Every orange curve is one black box, trained on its own fresh set of points. Drag the dashed line to pick where we predict. The blue bar is the gap between the average box and f (bias); the orange bar is how much the boxes disagree with each other (variance).");
   }
 
-  // ================================================================== 3. error by number of knobs
+  // ================================================================== 2. error by number of knobs
   function initKnobs(root) {
     figure(root, "More knobs: less bias, more variance");
     var N_OPTS = [10, 12, 15, 20, 30, 50, 100, 200], SIG_OPTS = [0.2, 0.3, 0.4, 0.5, 0.6], P_MAX = 9, YMAX = 0.9;
@@ -438,8 +367,7 @@
   }
 
   function boot() {
-    var a = document.getElementById("bv-guess"), b = document.getElementById("bv-boxes"), c = document.getElementById("bv-knobs");
-    if (a) initGuess(a);
+    var b = document.getElementById("bv-boxes"), c = document.getElementById("bv-knobs");
     if (b) initBoxes(b);
     if (c) initKnobs(c);
   }
