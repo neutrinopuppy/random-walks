@@ -10,7 +10,7 @@ $wt-accent-hover: #8f3a18;
 $wt-rule: rgba(31, 30, 29, .15);
 
 // Type
-$wt-serif: Literata, Georgia, "Times New Roman", serif;
+$wt-serif: Fraunces, Georgia, "Times New Roman", serif;
 $wt-sans: "DM Sans", system-ui, "Segoe UI", sans-serif;
 
 $body-bg: $wt-paper;
@@ -38,7 +38,8 @@ $border-radius: 10px;
   --wt-plate-img-w: 2688px;                      //   image's own shape (plates.py: W / H) to scale it without distortion
   --wt-plate-fade: .4567;                        // plates.py: FADE[0] / H, where the lines begin
 }
-body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+// Fraunces at its roundest: SOFT runs 0 (sharp) to 100 (fully rounded). assets/fonts.html loads only SOFT 100.
+body { font-variation-settings: "SOFT" 100; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 a { text-underline-offset: .2em; }
 
 // ---------------------------------------------------------------- nav bar
