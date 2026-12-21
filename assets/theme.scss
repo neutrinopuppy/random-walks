@@ -89,6 +89,11 @@ code { color: $wt-title; background: rgba(115, 114, 108, .1); border-radius: 4px
 .theorem-title { display: block; font-family: $wt-sans; font-size: 14px; letter-spacing: .01em; color: $wt-accent; }
 .theorem-title strong { font-weight: 500; }
 .theorem > p:first-child, .definition > p:first-child, .lemma > p:first-child, .corollary > p:first-child, .proposition > p:first-child { margin-top: 0; }
+// what an essay uses without proving it
+.taken-on-faith { margin: 32px 0 0; padding: 24px 28px; background: #fff; border: 1px solid $wt-rule; border-radius: 10px; }
+.taken-on-faith::before { content: "Taken on faith"; display: block; font-family: $wt-sans; font-size: 14px; letter-spacing: .01em; color: $wt-accent; }
+.taken-on-faith > :first-child { margin-top: 8px; }
+.taken-on-faith ul { margin-bottom: 0; padding-left: 1.2em; }
 .proof { margin: 24px 0 0; }
 .proof > p:first-child { margin-top: 0; }
 .proof::after { content: ""; display: block; width: 10px; height: 10px; margin: 12px 0 0 auto; background: $wt-ink; }   // end-of-proof mark
@@ -108,6 +113,10 @@ code { color: $wt-title; background: rgba(115, 114, 108, .1); border-radius: 4px
 .wt-ch-t { display: block; margin-top: 4px; font-size: 26px; font-weight: 500; line-height: 1.25; color: $wt-title; }
 .wt-ch-d { display: block; margin-top: 6px; color: $wt-dim; }
 .wt-chapters a:hover .wt-ch-t { color: $wt-accent; }
+// a sequence on the Textbook page: hidden until it has its first chapter
+.wt-series:not(:has(li)) { display: none; }
+.wt-series > h2 { margin-top: 56px; }
+.wt-series .wt-chapters { margin-top: 16px; }
 .quarto-listing { margin-top: 24px; }
 .quarto-post { border-bottom: 1px solid $wt-rule; }
 .quarto-post .listing-title { font-size: 26px; font-weight: 500; line-height: 1.25; }

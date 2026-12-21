@@ -1,11 +1,15 @@
 ---
 title: "How a chapter is built"
-description: "A working template. Copy this file to start a new chapter, then delete it once you have real ones."
-chapter: 0
-topic: "Template"
+description: "One line shown under the title and in the lists."
+chapter: 1                   # its place within its sequence
+date: 2026-12-21             # the day you post it: orders the Latest list on the home page
+prereqs: "Chapters 1 and 2"  # optional, shown as "Builds on ..."
 ---
 
-Every chapter is one text file in the `textbook` folder. The block at the top of the file sets the title, the one-line description, the chapter number that decides its place in the list, and an optional topic and prerequisites line. Everything below that block is the chapter.
+<!-- A working template. Copy this file into one of the sequence folders (stochastic, learning, inference,
+     time-series), rename it, and replace everything. Files whose names start with an underscore are not published. -->
+
+Every chapter is one text file in a sequence folder inside `textbook`. The block at the top of the file sets the title, the one-line description, the chapter number that decides its place in its sequence, the date, and an optional prerequisites line. The folder decides which sequence it belongs to. Everything below that block is the chapter.
 
 ## Sections and text
 

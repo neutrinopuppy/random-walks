@@ -2,12 +2,18 @@
 title: "webtext"
 description: "[One or two sentences on what this site is and who it is for.]"
 listing:
+  id: latest
   contents:
-    - "textbook/*.qmd"
-    - "!textbook/index.qmd"
-  sort: "chapter"
-  template: assets/chapters.ejs
-  fields: [title, description, chapter, topic]
+    - "textbook/*/*.qmd"
+    - "essays/*.qmd"
+    - "!essays/index.qmd"
+  sort: "date desc"
+  max-items: 8
+  template: assets/posts.ejs
+  fields: [title, description, date, chapter, series, topic]
 ---
 
-## Chapters
+## Latest
+
+::: {#latest}
+:::

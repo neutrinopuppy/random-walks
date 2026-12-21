@@ -1,6 +1,6 @@
 # webtext
 
-A web textbook plus club materials. Pages are plain text files; [Quarto](https://quarto.org) turns them into the
+A web textbook, essays and club materials. Pages are plain text files; [Quarto](https://quarto.org) turns them into the
 site and GitHub Pages hosts it. "webtext" is a working name: change it in `_quarto.yml` and `index.qmd`.
 
 ## Put it online (once)
@@ -15,31 +15,46 @@ computer, and you can fix a typo straight from GitHub's web editor.
 
 ## Write
 
+The site has three kinds of page:
+
+- **Chapters** live in `textbook/`, in one folder per sequence: `stochastic`, `learning`, `inference`, `time-series`.
+  Within a sequence they are read in order.
+- **Essays** live in `essays/`. They stand alone and are listed newest first.
+- **Club materials** live in `materials/`, listed newest first.
+
 | To do this | Do this |
 |---|---|
-| Add a chapter | Copy `textbook/00-how-a-chapter-is-built.qmd`, rename it, and set `title`, `description` and `chapter` at the top. |
-| Reorder chapters | Change the `chapter:` numbers. The list and the previous/next links follow them, not the file names or dates. |
+| Add a chapter | Copy `textbook/_template.qmd` into a sequence folder, rename it, and set `title`, `description`, `chapter` and `date` at the top. |
+| Reorder chapters | Change the `chapter:` numbers. The list and the previous/next links follow them within each sequence, not the file names or dates. |
+| Add an essay | Copy `essays/_template.qmd`, rename it, and set `title`, `description` and `date`. |
+| Add a sequence | Make a folder in `textbook/` with a `_metadata.yml` that names it (copy one from another sequence), then add a listing entry and a block for it in `textbook/index.qmd`. |
 | Add club material | Copy `materials/2026-12-07-example-handout.qmd` and set its `date`. Newest is listed first. |
 | Share a PDF or slides | Put the file next to the page and link it: `[Slides](slides.pdf)`. |
-| Remove the samples | Delete the two sample chapters and the example handout once you have real pages. |
-| Hide the "Chapter N · Topic" line above a title | Add `hide-label: true` to the page's top block. The chapter keeps its number and its place in the list. |
+| Keep a draft unpublished | Start its file name with an underscore. |
+| Remove the sample | Delete the example handout once you have real material. |
+| Hide the "Sequence · Chapter N" line above a title | Add `hide-label: true` to the page's top block. The chapter keeps its number and its place in the list. |
 | Add a collapser | Wrap the text in `::: {.callout-note collapse="true" icon=false}` ... `:::` and give it a `## Title` line inside. |
 | Put a picture in the margin | Wrap the image in `::: {.column-margin}` ... `:::`. For two side by side, add `::: {.wt-boxes}` inside it. |
-| Add an interactive figure | Put an empty `::: {#some-id}` ... `:::` where it goes. A script in a folder next to the chapter draws into it: see `textbook/02-bias-variance/figures.js`, which the chapter loads from its top block. |
+| Add an interactive figure | Put an empty `::: {#some-id}` ... `:::` where it goes. A script in a folder next to the chapter draws into it: see `textbook/learning/01-bias-variance/figures.js`, which the chapter loads from its top block. |
+| List what an essay takes on faith | Wrap a bullet list in `::: {.taken-on-faith}` ... `:::`. |
 
 The top block of a chapter:
 
 ```yaml
 ---
 title: "Conditional expectation"
-description: "One line shown under the title and in the chapter list."
-chapter: 3                  # position in the textbook
-topic: "Probability"        # optional label
+description: "One line shown under the title and in the lists."
+chapter: 3                  # position within its sequence
+date: 2026-12-27            # the day it was posted: orders the Latest list on the home page
 prereqs: "Chapters 1 and 2" # optional, shown as "Builds on ..."
 ---
 ```
 
-`textbook/00-how-a-chapter-is-built.qmd` shows the syntax for maths, definitions, theorems, proofs and figures.
+The folder a chapter sits in decides its sequence. A sequence with no chapters yet stays hidden on the Textbook page
+(the build prints a harmless "doesn't match any files" warning for it). A chapter's date orders the Latest list but
+is not printed on the chapter itself; essays and club materials print theirs.
+
+`textbook/_template.qmd` shows the syntax for maths, definitions, theorems, proofs and figures.
 
 ## Preview on your own computer (optional)
 
@@ -55,12 +70,12 @@ quarto preview
 - `_quarto.yml`: site name, nav bar, site-wide settings.
 - `assets/theme.scss`: all colours, fonts and layout. The colours are named at the top.
 - `assets/title-block.html`: the top of every page (header image, label, title, description).
-- `assets/chapters.ejs`: one row of the chapter list.
+- `assets/chapters.ejs`: one row of a sequence's chapter list. `assets/posts.ejs`: one row of the Latest and Essays lists.
 - `tools/plates.py`: draws the header image for each page. It runs before every build and only draws the ones
   that are missing. Each page gets its own ranges, seeded from its path. To change the ink, edit `INK`, change
   `$wt-accent` in `assets/theme.scss` to match, and run `python3 tools/plates.py --force`.
-- `tools/plate.lua`: points each page at its header image and adds the previous/next chapter links.
-- `textbook/<chapter>/`: a chapter's own pictures and its figure script, when it has any. The figures' shared look
+- `tools/plate.lua`: points each page at its header image and adds the previous/next chapter links within a sequence.
+- `textbook/<sequence>/<chapter>/`: a chapter's own pictures and its figure script, when it has any. The figures' shared look
   (cards, buttons, sliders, legends) is in the last section of `assets/theme.scss`.
 - `.github/workflows/publish.yml`: the automatic rebuild.
 

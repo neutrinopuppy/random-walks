@@ -10,6 +10,8 @@ website:
     right:
       - text: Textbook
         href: textbook/index.qmd
+      - text: Essays
+        href: essays/index.qmd
       - text: Club materials
         href: materials/index.qmd
       - text: About

@@ -1,6 +1,7 @@
 -- Runs on every page. Two jobs:
 --   1. point the page at its header plate (assets/plates/<folder>-<file>.jpg, drawn by tools/plates.py)
---   2. on textbook chapters, add "previous / next chapter" links, ordered by the `chapter:` number in each file
+--   2. on textbook chapters, add "previous / next chapter" links within the same sequence folder, ordered by
+--      the `chapter:` number in each file
 
 local function read(path)
   local f = io.open(path, "r")
@@ -21,7 +22,7 @@ end
 local function chapters(dir)
   local list = {}
   for _, name in ipairs(pandoc.system.list_directory(dir)) do
-    if name:match("%.qmd$") and name ~= "index.qmd" then
+    if name:match("%.qmd$") and name ~= "index.qmd" and not name:match("^_") then
       local text = read(dir .. "/" .. name) or ""
       local front = text:match("^%-%-%-\n(.-)\n%-%-%-") or ""
       local n = tonumber(front:match("\nchapter:%s*([%d%.]+)") or front:match("^chapter:%s*([%d%.]+)"))
@@ -47,11 +48,13 @@ function Meta(meta)
   local slug = rel:gsub("%.qmd$", ""):gsub("/", "-")
   local offset = quarto.project.offset or "."
   meta.plate = offset .. "/assets/plates/" .. slug .. ".jpg"
-  if meta.prereqs or meta.date then meta["wt-meta"] = true end
+  -- the line under the title: what a page builds on, and the date on pages that are not chapters
+  if meta.prereqs or (meta.date and not meta.chapter) then meta["wt-meta"] = true end
 
   if rel:match("^textbook/") and meta.chapter then
     local here = rel:match("([^/]+)%.qmd$") .. ".html"
-    local list = chapters(quarto.project.directory .. "/textbook")
+    local folder = rel:match("^(.*)/[^/]+$")        -- the chapter's own sequence folder
+    local list = chapters(quarto.project.directory .. "/" .. folder)
     for i, c in ipairs(list) do
       if c.href == here then
         local prev, nxt = list[i - 1], list[i + 1]
