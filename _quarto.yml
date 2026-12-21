@@ -5,15 +5,13 @@ project:
     - assets/plates/*.jpg
 
 website:
-  title: "webtext"                         # working name: change it here
+  title: "Random Walks"                    # the site name: change it here and in index.qmd
   navbar:
     right:
       - text: Textbook
         href: textbook/index.qmd
       - text: Essays
         href: essays/index.qmd
-      - text: Club materials
-        href: materials/index.qmd
       - text: About
         href: about.qmd
 

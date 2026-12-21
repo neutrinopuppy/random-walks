@@ -1,6 +1,5 @@
 ---
-title: "webtext"
-description: "[One or two sentences on what this site is and who it is for.]"
+title: "Random Walks"
 listing:
   id: latest
   contents:

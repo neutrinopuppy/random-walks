@@ -1,7 +1,7 @@
-# webtext
+# Random Walks
 
-A web textbook, essays and club materials. Pages are plain text files; [Quarto](https://quarto.org) turns them into the
-site and GitHub Pages hosts it. "webtext" is a working name: change it in `_quarto.yml` and `index.qmd`.
+A web textbook and essays. Pages are plain text files; [Quarto](https://quarto.org) turns them into the
+site and GitHub Pages hosts it. The site name is set in `_quarto.yml` and `index.qmd`.
 
 ## Put it online (once)
 
@@ -15,12 +15,14 @@ computer, and you can fix a typo straight from GitHub's web editor.
 
 ## Write
 
-The site has three kinds of page:
+The site has two kinds of page:
 
 - **Chapters** live in `textbook/`, in one folder per sequence: `stochastic`, `learning`, `inference`, `time-series`.
   Within a sequence they are read in order.
 - **Essays** live in `essays/`. They stand alone and are listed newest first.
-- **Club materials** live in `materials/`, listed newest first.
+
+A third kind, club materials (`materials/`, listed newest first), was taken out for now. To bring it back, restore
+the `materials/` folder from the git history and add it to the nav bar in `_quarto.yml`.
 
 | To do this | Do this |
 |---|---|
@@ -28,10 +30,8 @@ The site has three kinds of page:
 | Reorder chapters | Change the `chapter:` numbers. The list and the previous/next links follow them within each sequence, not the file names or dates. |
 | Add an essay | Copy `essays/_template.qmd`, rename it, and set `title`, `description` and `date`. |
 | Add a sequence | Make a folder in `textbook/` with a `_metadata.yml` that names it (copy one from another sequence), then add a listing entry and a block for it in `textbook/index.qmd`. |
-| Add club material | Copy `materials/2026-12-07-example-handout.qmd` and set its `date`. Newest is listed first. |
 | Share a PDF or slides | Put the file next to the page and link it: `[Slides](slides.pdf)`. |
 | Keep a draft unpublished | Start its file name with an underscore. |
-| Remove the sample | Delete the example handout once you have real material. |
 | Hide the "Sequence · Chapter N" line above a title | Add `hide-label: true` to the page's top block. The chapter keeps its number and its place in the list. |
 | Add a collapser | Wrap the text in `::: {.callout-note collapse="true" icon=false}` ... `:::` and give it a `## Title` line inside. |
 | Put a picture in the margin | Wrap the image in `::: {.column-margin}` ... `:::`. For two side by side, add `::: {.wt-boxes}` inside it. |
@@ -52,7 +52,7 @@ prereqs: "Chapters 1 and 2" # optional, shown as "Builds on ..."
 
 The folder a chapter sits in decides its sequence. A sequence with no chapters yet stays hidden on the Textbook page
 (the build prints a harmless "doesn't match any files" warning for it). A chapter's date orders the Latest list but
-is not printed on the chapter itself; essays and club materials print theirs.
+is not printed on the chapter itself; essays print theirs.
 
 `textbook/_template.qmd` shows the syntax for maths, definitions, theorems, proofs and figures.
 
