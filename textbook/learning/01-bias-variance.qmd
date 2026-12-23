@@ -27,9 +27,9 @@ Let’s say we build such a black box. There are a lot of ways to do it! We want
 
 ::: {.column-margin}
 ::: {.wt-boxes}
-![“perfect” $f$](01-bias-variance/box-f.svg){fig-alt="A shiny black box with two dials, sparkles above it, sitting inside a pair of quotation marks."}
+![“perfect” $f$](01-bias-variance/box-f.svg){fig-alt="A shiny, smiling black box with sparkles above it, sitting inside a pair of quotation marks."}
 
-![$\hat f$<br>[(get it?)]{.wt-small}](01-bias-variance/box-fhat.svg){fig-alt="A black box with two dials for eyes, wearing an orange top hat."}
+![$\hat f$<br>[(get it?)]{.wt-small}](01-bias-variance/box-fhat.svg){fig-alt="A smiling black box wearing a wide, flat orange boater hat."}
 :::
 :::
 
