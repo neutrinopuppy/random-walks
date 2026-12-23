@@ -1,0 +1,349 @@
+---
+title: "Conditional expectation and the tower property"
+description: "How many coin flips until two heads in a row?"
+chapter: 1                    # first chapter of the Stochastic processes sequence (the folder names the sequence)
+date: 2026-12-23              # used to order the Latest list on the home page; not shown on chapter pages
+hide-label: true              # no "Stochastic processes · Chapter 1" line above the title
+resources:
+  - "01-conditional-expectation/*"
+include-after-body:
+  text: |
+    <script src="01-conditional-expectation/figures.js" defer></script>
+---
+
+One classic problem for expected value is “if you flip a (fair) coin until you get the pattern HH, how many flips would you expect it to take?” (You may have seen this one before!)
+
+What’s your intuitive answer to this? Mine was around 4: HH has a $p = \tfrac14$ chance of happening on any given two flips, so it should take about $1/p = 4$ flips (maybe 5, since it must take at least 2 flips, so we add 1; even a $p=1$ event with a two-flip minimum should take $1+1/p = 2$ flips).
+
+But, how do you actually solve this? A simple approach might be to look at what could happen when you start flipping, so that’s what we’ll do!
+
+::: {.column-margin}
+::: {.wt-boxes}
+![heads](01-conditional-expectation/coin-h.svg){fig-alt="An orange coin with a smiling face and the letter H."}
+
+![tails](01-conditional-expectation/coin-t.svg){fig-alt="A dark coin with an unimpressed face and the letter T."}
+:::
+:::
+
+## Looking at the first few flips
+
+Let’s look at our first few flips. But first we have to introduce some notation: let’s say $Y$ is the random variable representing the number of coin flips until HH. Our answer would be $E[Y]$ (the expected coin flips until we get HH). We can let $X$ be a random variable representing some sequence of the first coin flips. Let’s look at what happens for different values of $X$:
+
+::: {#ce-tree}
+:::
+
+If we get HH, we’re done (yay!) and we made it in two flips. We can write this as $E[Y \mid \mathrm{HH}] = 2$.
+
+If we get HT, then we’re back to where we started after two flips. We can write this as $E[Y \mid \mathrm{HT}] = E[Y] + 2$.
+
+If we get T first, then we’re back to where we started after one flip (we get back to the base state without looking at the second flip). We can write this as $E[Y \mid \mathrm{T}] = E[Y] + 1$.
+
+(Basically, we’re setting up a recurrence to relate the expectation back to itself.) Since we’ve used up all possible cases for the first two flips (a T and then anything, an HH, or an HT are mutually exclusive & collectively exhaustive), their probabilities add up to 1 (½ + ¼ + ¼).
+
+::: {.callout-note collapse="true" icon=false}
+## Disjoint events
+
+One of the key laws of probability is that the probabilities of disjoint events add; if a die roll will be either 1 or 2 (but not both), we can write $P(\text{die roll is one or two}) = P(\text{die roll is one}) + P(\text{die roll is two})$
+
+::: {#ce-disjoint}
+:::
+:::
+
+Since an expected value is basically a weighted average, we can find $E[Y]$ as a weighted sum of how many flips it will take, based on each case’s probability:
+
+$$
+\begin{aligned}
+E[Y] &= p(X=\mathrm{HH})\,E[Y \mid X=\mathrm{HH}] \\
+&\quad + p(X=\mathrm{HT})\,E[Y \mid X=\mathrm{HT}] \\
+&\quad + p(X=\mathrm{T})\,E[Y \mid X=\mathrm{T}]
+\end{aligned}
+$$
+
+But why can we do this weighted average? This is called the tower property: the intuition is that $X$ has to have some value, and the expected value is the weighted average over all those values. Formally, it says that $E[E[Y \mid X]] = E[Y]$; we use $E[Y \mid X=x]$ for a specific fixed value of $X$ (each expectation only removes one variable). $E[Y \mid X=x]$ basically adds over all $Y$ (so it removes the randomness in $Y$) for one $X$. The outer $E[E[Y \mid X]]$ then averages over all those possible $X=x$ options, and removes that randomness. (We need one $E$ for each variable whose randomness we want to remove.)
+
+::: {.callout-note collapse="true" icon=false}
+## Proof of the tower property
+
+Let’s prove this for the case where $X$ and $Y$ each have a list of possible values (like our coin flips).
+
+Start with the inside. For one fixed value $x$, the conditional expectation is a weighted average of $Y$'s values, using the probabilities given that $X=x$:
+
+$$
+E[Y \mid X=x] = \sum_y y\,P(Y=y \mid X=x)
+$$
+
+The outer expectation averages that over all the values $X$ could take:
+
+$$
+\begin{aligned}
+E[E[Y \mid X]] &= \sum_x P(X=x)\,E[Y \mid X=x] \\
+&= \sum_x P(X=x) \sum_y y\,P(Y=y \mid X=x)
+\end{aligned}
+$$
+
+(plugging in the line above)
+
+$$
+= \sum_x \sum_y y\,P(Y=y \mid X=x)\,P(X=x)
+$$
+
+($P(X=x)$ doesn’t depend on $y$, so we can move it inside)
+
+$$
+= \sum_x \sum_y y\,P(X=x,\,Y=y)
+$$
+
+(this is just the definition of conditional probability, rearranged)
+
+$$
+= \sum_y y \sum_x P(X=x,\,Y=y)
+$$
+
+(you can add in whatever order you like, and $y$ doesn’t depend on $x$, so we can move it outside of the inner sum)
+
+$$
+= \sum_y y\,P(Y=y)
+$$
+
+($X$ has to be something, so adding over every $x$ just leaves $P(Y=y)$. Disjoint events again!)
+
+$$
+= E[Y]
+$$
+
+Thanks math!
+:::
+
+We have a ¼ chance that the first two flips are HH, a ¼ probability for HT, and a ½ probability for T, so
+
+$$
+\begin{aligned}
+E[Y] &= \tfrac14\,(2) + \tfrac14\,(E[Y] + 2) + \tfrac12\,(E[Y] + 1) \\
+&= \tfrac32 + \tfrac34\,E[Y]
+\end{aligned}
+$$
+
+Then, $\tfrac14\,E[Y] = \tfrac32$
+
+And $E[Y] = 6$
+
+::: {.callout-note collapse="true" icon=false}
+## Extension: any length!
+
+We can repeat these steps for any number of heads in a row. How many flips until we get HHHH? 30!
+
+The pattern here is that if the sequence has length $n$, we look at up to the first $n$ flips. The chance we get the pattern exactly is $\tfrac{1}{2^n}$. Then, we look at other possibilities; any T sends us all the way back to the start.
+
+::: {#ce-loop}
+:::
+
+For HHHH, we have a ½ chance of getting T at the start and going back to 1, a ¼ chance of HT before we restart, a ⅛ chance of HHT, and a 1/16 chance of getting HHHT (so close, yet so far…) and then restarting. This gives
+
+$$
+\begin{aligned}
+E[Y] &= \tfrac12\,E[Y \mid \mathrm{T}] + \tfrac14\,E[Y \mid \mathrm{HT}] + \tfrac18\,E[Y \mid \mathrm{HHT}] \\
+&\quad + \tfrac1{16}\,E[Y \mid \mathrm{HHHT}] + \tfrac1{16}\,E[Y \mid \mathrm{HHHH}] \\[6pt]
+&= \tfrac12\,(E[Y] + 1) + \tfrac14\,(E[Y] + 2) + \tfrac18\,(E[Y] + 3) \\
+&\quad + \tfrac1{16}\,(E[Y] + 4) + \tfrac1{16}\,(4)
+\end{aligned}
+$$
+
+Solving that gives $E[Y] = 30$.
+
+What about for $k$ heads?
+
+$$
+\begin{aligned}
+E[Y] &= \tfrac12\,E[Y \mid \mathrm{T}] + \tfrac14\,E[Y \mid \mathrm{HT}] + \cdots \\
+&\quad + \tfrac1{2^k}\,E[Y \mid \mathrm{HH{\ldots}HT}] + \tfrac1{2^k}\,E[Y \mid \mathrm{HH{\ldots}H}] \\[6pt]
+&= \tfrac12\,(E[Y] + 1) + \tfrac14\,(E[Y] + 2) + \cdots \\
+&\quad + \tfrac1{2^k}\,(E[Y] + k) + \tfrac1{2^k}\,(k)
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2^k\,E[Y] &= 2^{k-1}\,(E[Y] + 1) + 2^{k-2}\,(E[Y] + 2) + \cdots \\
+&\quad + (E[Y] + k) + k
+\end{aligned}
+$$
+
+(multiplying both sides by $2^k$)
+
+$$
+\begin{aligned}
+&= (2^k - 1)\,E[Y] + 2^{k-1}\,(1) + 2^{k-2}\,(2) + \cdots \\
+&\quad + 2\,(k-1) + k + k
+\end{aligned}
+$$
+
+(collecting the $E[Y]$ terms, since $2^{k-1} + \cdots + 2 + 1 = 2^k - 1$)
+
+$$
+\begin{aligned}
+E[Y] &= 2^{k-1}\,(1) + 2^{k-2}\,(2) + \cdots + 2\,(k-1) + k + k \\
+&= 2^{k+1} - 2
+\end{aligned}
+$$
+
+So, $k=2$ gives $2 + 2 + 2 = 6$, and $k=4$ gives $8 + 8 + 6 + 4 + 4 = 30$.
+
+(In fact, there’s a cool trick to find the solution for any sequence. For a fair coin, the expected number of flips until a pattern first appears is the sum of $2^j$ over every length $j$ where the pattern's first $j$ flips are the same as its last $j$ flips. So, for this case, since every first and last $j$-flip sequence are the same (all H), we get $2^k + 2^{k-1} + \cdots + 2 = 2^{k+1}-2$! I’ll be proving this soon when I write about martingales…)
+:::
+
+## What about the variance?
+
+You may have seen this before, but do you know the variance of $Y$?
+
+(Quick reminder: variance measures how spread out $Y$ is around its average, $\mathrm{Var}(Y) = E\big[(Y - E[Y])^2\big]$. We know the average is 6, but "6 on average" could mean "almost always 5, 6, or 7" or it could mean "usually 2 or 3, and every so often 40." So, which one is it?)
+
+Let's try the same trick as before and split things up by our first few flips. Now that we know $E[Y] = 6$, we know the average for each case:
+
+$$
+\begin{aligned}
+E[Y \mid X=\mathrm{HH}] &= 2 \\
+E[Y \mid X=\mathrm{HT}] &= 6 + 2 = 8 \\
+E[Y \mid X=\mathrm{T}] &= 6 + 1 = 7
+\end{aligned}
+$$
+
+So, our first guess might be that: the variance is how far those three averages are from 6, weighted by how likely each case is.
+
+$$
+\begin{aligned}
+&\tfrac14\,(2 - 6)^2 + \tfrac14\,(8 - 6)^2 + \tfrac12\,(7 - 6)^2 \\
+&= 4 + 1 + \tfrac12 \\
+&= 5.5
+\end{aligned}
+$$
+
+Done! ...right?
+
+Not quite. Something should feel off here (it did to me!): we just treated each case like it was a single number. But if our first flip is T, we don't take exactly 7 flips. We take 7 on average, so there’s extra variance beyond just the effect of the first two flips (everything after still matters!). We measured how much the case averages disagree with each other, and ignored the randomness left inside each case.
+
+::: {#ce-games}
+:::
+
+So there are two sources of spread, and we need both of them:
+
+1. how far apart the case averages are (the 5.5 we just found), and
+2. how spread out $Y$ still is within a case, averaged over the cases.
+
+This is called the law of total variance:
+
+$$
+\mathrm{Var}(Y) = E\big[\mathrm{Var}(Y \mid X)\big] + \mathrm{Var}\big(E[Y \mid X]\big)
+$$
+
+The second term is our 5.5 ("spread between the cases") and the first term is the part we forgot ("average spread within a case").^[If you've seen ANOVA, this is the same between-group and within-group split.]
+
+But how can we take the variance of an expected value? Isn't an expected value just a number?
+
+$E[Y \mid X=\mathrm{HH}]$ is a number (it's 2). But $E[Y \mid X]$, before we know what $X$ turned out to be, is not: it's 2 a quarter of the time, 8 a quarter of the time, and 7 half the time. (That’s why we need to do the expected value twice in the tower property; we have to get rid of both sources of randomness; within cases (the inner $E[Y \mid X=x]$ averaging over $Y$ for a constant $X$) and between cases (the outer $E$ that averages over $X$ values).)
+
+That makes $E[Y \mid X]$ itself a random variable, so it gets its own average and its own variance (that's the 5.5). The same goes for $\mathrm{Var}(Y \mid X)$: one value per case.
+
+::: {.callout-note collapse="true" icon=false}
+## Proof of the law of total variance
+
+Start with the other way to write variance:
+
+$$
+\mathrm{Var}(Y) = E[Y^2] - E[Y]^2
+$$
+
+Use the tower property on the first piece (it works for $Y^2$ just as well as for $Y$):
+
+$$
+E[Y^2] = E\big[E[Y^2 \mid X]\big]
+$$
+
+Inside a single case, the same variance formula holds, just rearranged:
+
+Since $\mathrm{Var}(Y \mid X) = E[Y^2 \mid X] - E[Y \mid X]^2$,
+
+$$
+E[Y^2 \mid X] = \mathrm{Var}(Y \mid X) + E[Y \mid X]^2
+$$
+
+By the tower property, $E[Y^2] = E\big[E[Y^2 \mid X]\big]$, so $E[Y^2] = E\big[\mathrm{Var}(Y \mid X) + E[Y \mid X]^2\big]$
+
+Plugging that into our first equation for $\mathrm{Var}(Y)$:
+
+$$
+\begin{aligned}
+\mathrm{Var}(Y) &= E\big[\mathrm{Var}(Y \mid X) + E[Y \mid X]^2\big] - E[Y]^2 \\
+&= E\big[\mathrm{Var}(Y \mid X)\big] + E\big[E[Y \mid X]^2\big] - E[Y]^2
+\end{aligned}
+$$
+
+(since expectations add)
+
+Now, since $E[Y] = E[E[Y \mid X]]$ (tower property again), $E[Y]^2 = E[E[Y \mid X]]^2$, and the last two pieces are $E\big[E[Y \mid X]^2\big] - E[E[Y \mid X]]^2$… "the average of a thing squared, minus its average squared", where the thing is $E[Y \mid X]$. That's exactly $\mathrm{Var}\big(E[Y \mid X]\big)$. Thanks math!
+
+So, $\mathrm{Var}(Y) = E\big[\mathrm{Var}(Y \mid X)\big] + \mathrm{Var}\big(E[Y \mid X]\big)$
+
+(Hooray!)
+:::
+
+Ok, so let's find the part we forgot. What is the variance within each case?
+
+If we get HH, $Y$ is exactly 2. There's no randomness left, so $\mathrm{Var}(Y \mid X=\mathrm{HH}) = 0$.
+
+If we get T, then $Y$ is 1 plus a brand new game. Adding a constant slides everything over, but it doesn't change how spread out things are^[Since variance measures average distance from the mean, adding a constant to a random variable shifts the mean and the variable by the same amount, so the distance doesn’t change, and each term in the variance stays constant.], so $\mathrm{Var}(Y \mid X=\mathrm{T}) = \mathrm{Var}(Y + 1) = \mathrm{Var}(Y)$. (We get back the thing we're trying to find. It's the recurrence trick again!)
+
+If we get HT, then $Y$ is 2 plus a brand new game, so $\mathrm{Var}(Y \mid X=\mathrm{HT}) = \mathrm{Var}(Y+2) = \mathrm{Var}(Y)$ too.
+
+Averaging over the cases:
+
+$$
+\begin{aligned}
+E\big[\mathrm{Var}(Y \mid X)\big] &= \tfrac14\,(0) + \tfrac14\,\mathrm{Var}(Y) + \tfrac12\,\mathrm{Var}(Y) \\
+&= \tfrac34\,\mathrm{Var}(Y)
+\end{aligned}
+$$
+
+And now we can put both pieces together:
+
+$$
+\mathrm{Var}(Y) = \tfrac34\,\mathrm{Var}(Y) + 5.5
+$$
+
+Then, $\tfrac14\,\mathrm{Var}(Y) = 5.5$
+
+And $\mathrm{Var}(Y) = 22$
+
+That's a standard deviation^[Standard deviation is the square root of variance, which is why you sometimes see the standard deviation written as $\sigma$ and variance as $\sigma^2$.] of about 4.7 flips, on an average of only 6! So it's very much the second kind of "6 on average": a quarter of the time we're done in two flips, and every so often we're stuck flipping for a very long time. (Notice that our first guess of 5.5 was only a quarter of the real answer. Most of the spread was hiding inside the cases!)
+
+::: {.callout-note collapse="true" icon=false}
+## What if $X$ isn't just a few cases?
+
+Everything above split the world into three cases, but nothing in either rule needs $X$ to be a short list. $X$ can be continuous too.
+
+Say $Y$ is the number of accidents on a highway in a day, and it follows a Poisson distribution with rate $\Lambda$. (All we need to know about a Poisson: its average and its variance are both equal to its rate.) But the rate isn't the same every day (weather, traffic, a holiday weekend), so let's say $\Lambda$ is itself random, uniform between 0 and 3.^[This is Exercise 1.28 in Dobrow.]
+
+Given the rate, we know everything: $E[Y \mid \Lambda] = \Lambda$ and $\mathrm{Var}(Y \mid \Lambda) = \Lambda$. So
+
+$$
+E[Y] = E[E[Y \mid \Lambda]] = E[\Lambda] = 1.5
+$$
+
+$$
+\begin{aligned}
+\mathrm{Var}(Y) &= E\big[\mathrm{Var}(Y \mid \Lambda)\big] + \mathrm{Var}\big(E[Y \mid \Lambda]\big) \\
+&= E[\Lambda] + \mathrm{Var}(\Lambda) \\
+&= 1.5 + 0.75 \\
+&= 2.25
+\end{aligned}
+$$
+
+(using that a uniform on $(0, 3)$ has variance $3^2/12 = 0.75$.)
+
+For a regular Poisson, the variance equals the average. Here the variance (2.25) is bigger than the average (1.5), and the extra 0.75 is exactly the spread in the rate itself. So if you ever count something and the counts are more spread out than a Poisson says they should be, one good guess is that the rate is moving around underneath you.
+:::
+
+This is just the common statistics & probability method of breaking things to see how they work: you split the world up by something you wish you knew ($X$), work inside each piece, and then put the pieces back together. For averages, you average the case averages. For variance, you add the spread between the cases to the spread within them. And now, you know exactly how painfully long it will take to get the coin-flip outcome you want!
+
+## Sources
+
+- Robert P. Dobrow, *Introduction to Stochastic Processes with R* (Wiley, 2016). Chapter 1, “Introduction and Review”. The two-heads problem is Example 1.21, its variance is Exercise 1.19, the run of $k$ heads is Exercise 1.20, and the Poisson with a random rate is Exercise 1.28.
