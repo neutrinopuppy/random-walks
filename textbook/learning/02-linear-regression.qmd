@@ -1,0 +1,540 @@
+---
+title: "Linear regression (or, what’s inside the box)"
+description: "How do we actually build a model?"
+chapter: 2                    # second chapter of the Statistical learning sequence (the folder names the sequence)
+date: 2026-12-24              # used to order the Latest list on the home page; not shown on chapter pages
+hide-label: true              # no "Statistical learning · Chapter 2" line above the title
+resources:
+  - "02-linear-regression/*"
+include-after-body:
+  text: |
+    <style>.wt-draft, .wt-draft p, .wt-draft li { color: #77746d; }</style>
+    <script src="02-linear-regression/figures.js" defer></script>
+---
+
+<!-- Text in a .wt-draft block or span (shown in gray on the page) was drafted by Claude to fill one of Grace's
+     placeholders. Everything else is Grace's wording. Delete the .wt-draft wrapper once a passage is rewritten. -->
+
+[Last post](01-bias-variance.qmd), I talked about what a black-box function estimator would be, and how to measure its wrong-ness. This is great if you’re a pessimist, but let’s say you actually want to build one of these black boxes. How do you do it?
+
+## Linear regression
+
+Let’s start with the assumption that a constant change in one of your predictors $x_i$ changes your output $y$ by a constant amount, no matter what $x_i$’s value actually is. So, for our money-making black box, a constant change in a company’s profit should increase its share price by a constant amount (and I’m sure some of you can already see where this assumption breaks). This means that if we graph our outputs $y$ against our inputs $x$, we get a constant change in $y$ per change in $x$… which is just a line!
+
+::: {.column-margin}
+::: {.wt-boxes}
+![our money-making black box](02-linear-regression/box-money.svg){fig-alt="A smiling black box with dollar signs for eyes. A puffy thought bubble above it holds a stack of coins and a big shiny coin stamped with a dollar sign."}
+:::
+:::
+
+::: {#lr-line}
+:::
+
+This is why we call it linear regression. So, how do we find the right line to use?
+
+## Ordinary Least Squares (OLS)
+
+One simple way is to minimize the average squared error between our function $\hat y = \hat f(x)$ and the true values $y$. (You’ll recall we defined error last week as this same expected value.) We call this the mean squared error (or MSE), and minimizing it is the same as minimizing the total squared error (since they’re related by a constant factor, the number of data points). This sum is called the residual sum of squares^[Since it’s the sum of the squares of the residuals, where the residual is a difference between a predicted $\hat y$ and the actual $y$.] (RSS).
+
+::: {#lr-rss}
+:::
+
+Let’s say we only have $p$ predictors and $n$ data points. We want to solve for the constant slopes (which we can denote by $\beta_1, \beta_2, \dots, \beta_p$) as well as the y-intercept $\beta_0$ that minimize the RSS.
+
+(We label these $\hat\beta_i$ when we don’t know all the data $X$ and $Y$, because it’s just our estimate of the true coefficients. We couldn’t use this process to solve for the true $\beta$ anyway because with infinite data, the calculations would be infinite too!)
+
+We write
+
+$$
+\begin{aligned}
+\mathrm{RSS} &= \sum_{i=1}^n \big(y_i - \hat f(x_i)\big)^2 \\
+&= \sum_{i=1}^n \big(y_i - \hat\beta_0 - \hat\beta_1 x_{i,1} - \dots - \hat\beta_p x_{i,p}\big)^2
+\end{aligned}
+$$
+
+This notation is pretty ugly, but basically we’re subtracting our prediction for each $x_i$, $\hat f(x_i)$, from its output $y_i$, where we represent the $j$th predictor in $x_i$ as $x_{i,j}$.
+
+(For a simpler case, if we only have one predictor, then this is just $\sum_{i=1}^n \big(y_i - \hat f(x_i)\big)^2 = \sum_{i=1}^n \big(y_i - \hat\beta_0 - \hat\beta_1 x_i\big)^2$.)
+
+If we want to make this look a little cleaner, we can express it as a vector multiplication. If we let
+
+$$
+\hat\beta = \begin{bmatrix} \hat\beta_0 \\ \hat\beta_1 \\ \vdots \\ \hat\beta_p \end{bmatrix}
+\quad\text{and}\quad
+x_i = \begin{bmatrix} 1 & x_{i,1} & \dots & x_{i,p} \end{bmatrix},
+$$
+
+the subtracted term inside the square just becomes $x_i\hat\beta$.
+
+So now we’re just trying to minimize $\sum_{i=1}^n (y_i - x_i\hat\beta)^2$.
+
+The iterative sum can also be linear algebra-ified! This sum of squares is the same thing we do when taking the squared magnitude of a vector (we add the square of each component), so we can just make each $y_i - x_i\hat\beta$ the $i$th entry in a vector, which happens when we write
+
+$$
+y = \begin{bmatrix} y_1 \\ y_2 \\ \vdots \\ y_n \end{bmatrix}
+\quad\text{and}\quad
+X = \begin{bmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{bmatrix}
+= \begin{bmatrix} 1 & x_{1,1} & \dots & x_{1,p} \\ 1 & x_{2,1} & \dots & x_{2,p} \\ \vdots & \vdots & & \vdots \\ 1 & x_{n,1} & \dots & x_{n,p} \end{bmatrix},
+$$
+
+and $y_i - x_i\hat\beta$ is the $i$th entry of $y - X\hat\beta$, so
+
+$$
+\mathrm{RSS}(\hat\beta) = \sum_{i=1}^n (y_i - x_i\hat\beta)^2 = \lVert y - X\hat\beta\rVert^2
+$$
+
+Now that we have everything in terms of $\hat\beta$, we can differentiate.
+
+$$
+\frac{\partial\,\mathrm{RSS}(\hat\beta)}{\partial\hat\beta} = -2X^T(y - X\hat\beta)
+$$
+
+:::: {.callout-note collapse="true" icon=false}
+## Why?
+
+Matrix differentiation is super cool! But before I introduce it, we can show this with traditional algebra; if we go back a step,
+
+$$
+\begin{aligned}
+\mathrm{RSS}(\hat\beta) &= \sum_{i=1}^n (y_i - x_i\hat\beta)^2 \\
+&= \sum_{i=1}^n \big(y_i - \hat\beta_0 - \hat\beta_1 x_{i,1} - \dots - \hat\beta_p x_{i,p}\big)^2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{\partial\,\mathrm{RSS}(\hat\beta)}{\partial\hat\beta_j} &= \frac{\partial}{\partial\hat\beta_j} \sum_{i=1}^n \big(y_i - \hat\beta_0 - \hat\beta_1 x_{i,1} - \dots - \hat\beta_p x_{i,p}\big)^2 \\
+&= \sum_{i=1}^n -2\,x_{i,j}\big(y_i - \hat\beta_0 - \hat\beta_1 x_{i,1} - \dots - \hat\beta_p x_{i,p}\big)
+\end{aligned}
+$$
+
+Putting this back in matrix notation, for each coefficient $\hat\beta_j$, let $x_{*,j}$ be just the $j$th column of $X$. Then,
+
+$$
+\frac{\partial\,\mathrm{RSS}(\hat\beta)}{\partial\hat\beta_j} = -2\,x_{*,j}^T(y - X\hat\beta)
+$$
+
+And then, if we just stack these partial derivatives for each $j$, we get the vector
+
+$$
+\frac{\partial\,\mathrm{RSS}(\hat\beta)}{\partial\hat\beta} = -2X^T(y - X\hat\beta)
+$$
+
+where $X$ is transposed because to get the $j$th entry, we want the vertical $y - X\hat\beta$ vector to multiply by the $j$th column of $X$ (which becomes the $j$th row, as we want, when we take $X^T$).
+
+### Matrix Derivatives
+
+Formalizing these patterns (the stacking and unstacking) gives some useful matrix derivative properties (which I won’t prove here, but you can derive for yourself with just a bit of linear algebra). These sort of matrix calculus rules are used a lot in machine learning nowadays, and they make it easier to solve optimization problems for models like this!
+
+$$
+\mathrm{RSS}(\hat\beta) = \lVert y - X\hat\beta\rVert^2 = (y - X\hat\beta)^T(y - X\hat\beta)
+$$
+
+Matrix calculus has the product rule
+
+$$
+\frac{\partial}{\partial\beta}\big(u^Tv\big) = \left[\frac{\partial u}{\partial\beta}\right]v + \left[\frac{\partial v}{\partial\beta}\right]u,
+$$
+
+so this is just
+
+$$
+\left[\frac{\partial}{\partial\hat\beta}(y - X\hat\beta)\right](y - X\hat\beta) + \left[\frac{\partial}{\partial\hat\beta}(y - X\hat\beta)\right](y - X\hat\beta)
+$$
+
+Then, $\frac{\partial}{\partial\hat\beta}\big[X\hat\beta\big] = X^T$ in matrix calculus, because $X$ coming before $\hat\beta$ means that each row of $X$ becomes its transpose’s dot product with $\hat\beta$, not its own (this is the same thing we had to do above).
+
+For example, with two data points and two coefficients,
+
+$$
+X\hat\beta = \begin{bmatrix} \textcolor{#c4592f}{x_{1,1}}\,\hat\beta_1 + x_{1,2}\,\hat\beta_2 \\ \textcolor{#c4592f}{x_{2,1}}\,\hat\beta_1 + x_{2,2}\,\hat\beta_2 \end{bmatrix}
+$$
+
+$$
+X = \begin{bmatrix} \textcolor{#c4592f}{x_{1,1}} & x_{1,2} \\ \textcolor{#c4592f}{x_{2,1}} & x_{2,2} \end{bmatrix},
+\qquad
+X^T = \begin{bmatrix} \textcolor{#c4592f}{x_{1,1}} & \textcolor{#c4592f}{x_{2,1}} \\ x_{1,2} & x_{2,2} \end{bmatrix}.
+$$
+
+Differentiating by $\hat\beta_1$ picks out the orange entries: the first *column* of $X$, which is the first *row* of $X^T$.
+
+So, we get
+
+$$
+\begin{aligned}
+\frac{\partial}{\partial\hat\beta}\,\mathrm{RSS}(\hat\beta) &= \left[\frac{\partial}{\partial\hat\beta}(y - X\hat\beta)\right](y - X\hat\beta) \\
+&\qquad + \left[\frac{\partial}{\partial\hat\beta}(y - X\hat\beta)\right](y - X\hat\beta) \\
+&= -X^T(y - X\hat\beta) + -X^T(y - X\hat\beta) \\
+&= -2X^T(y - X\hat\beta)
+\end{aligned}
+$$
+
+::: {.callout-note collapse="true" icon=false}
+## More matrix calculus rules
+
+These are similar to orinary calulus rules, but using transposes. (And they simplify into normal calculus rules for 1D vectors, aka numbers! Thankfully, the transpose of a number is itself.) Here $a$ is a fixed vector and $A$ is a fixed matrix.
+
+- $\dfrac{\partial}{\partial\beta}\big(a^T\beta\big) = a$. Like $\frac{d}{dx}(ax) = a$: a straight line has a constant slope.
+- $\dfrac{\partial}{\partial\beta}\big(\beta^T\beta\big) = 2\beta$. Like $\frac{d}{dx}(x^2) = 2x$, we get one term per entry.
+- $\dfrac{\partial}{\partial\beta}\big(\beta^TA\beta\big) = (A + A^T)\beta$, which is $2A\beta$ when $A$ is symmetric. (Like $\frac{d}{dx}(ax^2) = 2ax$!)
+- $\dfrac{\partial}{\partial\beta}\big(A\beta\big) = A^T$. This is the one we used above; the answer needs one row per coefficient, so the columns of $A$ become rows.
+- Chain rule: if $v = A\beta$, then $\dfrac{\partial g}{\partial\beta} = A^T\dfrac{\partial g}{\partial v}$. Each $\beta_j$ is multiplied by every entry of $v$, so they all change, and the transpose adds up all of those paths.
+:::
+::::
+
+So, to minimize the RSS, we set $\dfrac{\partial\,\mathrm{RSS}(\hat\beta)}{\partial\hat\beta} = -2X^T(y - X\hat\beta) = 0$.
+
+Solving for $\hat\beta$, this is equivalent to
+
+$$
+\begin{aligned}
+X^T(y - X\hat\beta) &= 0 \\
+X^Ty - X^TX\hat\beta &= 0 \\
+X^TX\hat\beta &= X^Ty \\
+\hat\beta &= (X^TX)^{-1}X^Ty
+\end{aligned}
+$$
+
+Since we have $\hat y = X\hat\beta$,
+
+$$
+\hat y = X(X^TX)^{-1}X^Ty.
+$$
+
+(Fun fact: we label $X(X^TX)^{-1}X^T$ the hat matrix $H$ because it puts the hat on $y$!)
+
+::: {.column-margin}
+::: {.wt-boxes}
+![$\hat y$](02-linear-regression/y-hat.svg){fig-alt="The letter y wearing a wide, flat orange boater hat."}
+:::
+:::
+
+Now, where does this formula look familiar… ?
+
+## Projection
+
+You may remember this form $X(X^TX)^{-1}X^Ty$ as a projection operator! It turns out that there’s another way to look at regression: the projection of the true value $y$ onto a plane spanned by the input features.
+
+Let’s say each of our $n$ data points becomes an axis in $n$-dimensional space. (I’ll use 3 data points here, because my brain breaks a bit when I try to comprehend 4D space.) Because our goal is to make money, I’ll try to predict a company’s market cap based on its current net income. Let’s say we have tickers A, B, and C, so we make the A-axis, B-axis, and C-axis. Then, we have a “net income” vector with coordinates $(\text{net income}_A,$ $\text{net income}_B,$ $\text{net income}_C)$, and a constant vector $(1,1,1)$.
+
+::: {#lr-space}
+:::
+
+Then, when you add a linear combination $\beta_0\,(1,1,1) + \beta_1\,(\text{net income}_A,$ $\text{net income}_B,$ $\text{net income}_C)$, you are going to a point in the green plane spanned by those vectors.
+
+But what point do we want to go to? This determines what $\beta_0$ and $\beta_1$ should be.
+
+Let’s look at the orange vector of $(\text{market cap}_A,$ $\text{market cap}_B,$ $\text{market cap}_C)$, which is our $y$. We want to minimize the distance between this vector and whatever approximation we solve. We know the approximation $\beta_0\,(1,1,1) + \beta_1\,(\text{net income}_A,$ $\text{net income}_B,$ $\text{net income}_C)$ is in the green plane, and so we can find the point in the green plane that’s the closest just by projecting the market cap vector onto the plane! Let’s call this our $\hat y$.
+
+::: {#lr-drop}
+:::
+
+But how do we know this projection, $\hat y$, is actually the closest point? Let’s pick a fight with it!
+
+Say someone else comes along with their own guess for the coefficients, $b_0$ and $b_1$ (I’m using $b$ so we don’t mix them up with the best ones). Their prediction is the point
+
+$$
+\tilde y = b_0\,(1,1,1) + b_1\,(\text{net income}_A, \text{net income}_B, \text{net income}_C)
+$$
+
+which is somewhere else in the green plane (it has to be, since it’s a mix of our two vectors). Their RSS is the squared distance from the market cap vector $y$ to their point, $\lVert y - \tilde y\rVert^2$.
+
+Now for our guess. What does “projecting” actually mean? We drop straight down from $y$ onto the plane, and call the point where we land $\hat y$. “Straight down” means the line we dropped along, $y - \hat y$, is perpendicular to the plane.
+
+::: {#lr-rival}
+:::
+
+So now we have three points: $y$, $\hat y$, and $\tilde y$. Let’s connect them into a triangle and look at each side.
+
+$y - \hat y$ is the drop from $y$ down to the plane. It’s perpendicular to the plane (that’s how we picked $\hat y$). $\hat y - \tilde y$ goes from the rival’s point over to ours. Both of those points are in the plane, so this side never leaves the plane. $y - \tilde y$ goes from the rival’s point up to $y$. This is the rival’s residual.
+
+The first side is perpendicular to the whole plane, so it’s perpendicular to anything lying in the plane, including the second side. That means there’s a right angle at $\hat y$, and $y - \tilde y$ is the hypotenuse!
+
+And if we have a right triangle, we get to use the Pythagorean theorem:
+
+$$
+\lVert y - \tilde y\rVert^2 = \lVert y - \hat y\rVert^2 + \lVert\hat y - \tilde y\rVert^2
+$$
+
+Since these terms are squared, they’re all positive. This means that $\lVert y - \hat y\rVert^2$, the RSS of the projection, has to be less than $\lVert y - \tilde y\rVert^2$, the residual of any other pick $\tilde y$. So the projection $\hat y$ has to be the best guess for $y$!
+
+## The Bias-Variance Tradeoff {#lr-bv}
+
+Last post, we talked about how there’s more than one way to be wrong. Now that we’ve found the least wrong solution on our training data for a fixed number of features, what happens to each of our sources of wrongness (bias and variance) when we add more?
+
+We said $E\big[(\mu - \hat f(x))^2\big]$ was the variance of our model, and $(f(x) - \mu)^2$ was the squared bias, where $\mu = E[\hat f(x)]$ is our model’s average prediction.
+
+Let’s go back to our “perfect” function, $f$. Even $f$ still makes some errors, so for each $x$, $y = f(x) + e$ for some error term $e$. Since $f(x)$ is the best possible guess for $y$ at that $x$, the errors have to average out to zero at every $x$, so $E[e] = 0$ (if they didn’t, we could shift $f$ by the leftover and get a better guess, and then $f$ wouldn’t be “perfect”!).
+
+Let’s note that $f(x)$ is fixed. (It’s the average $y$ over everything that could happen at that $x$). However, $e$ is random. It’s everything about $y$ that $x$ doesn’t tell us (two companies with the same net income can still have different market caps!). $y$ is random too, because it has $e$ inside it. And since our prediction is built from $y$, $\hat f(x)$ is random as well.
+
+(One way to think about this is that the “easy-sounding” easy to build $f$ averages over all possible outputs $y$ at a certain $x$, which means $y$ is random over a distribution, but as the average, $f$ isn’t.)
+
+So when we take an expectation here, what are we averaging over? We freeze the training inputs $x_1, \dots, x_n$, and imagine getting fresh outputs for those same inputs, with new noise each time. (This is a bit narrower than last post, where the whole training set could change.)
+
+::: {#lr-refit}
+:::
+
+We have $n$ training inputs, so let’s stack everything, with one entry per input:
+
+$$
+\begin{aligned}
+f &= \big(f(x_1), \dots, f(x_n)\big) && \text{(fixed)} \\
+e &= (e_1, \dots, e_n) && \text{(random)} \\
+y &= f + e && \text{(random)} \\
+\hat y &= \big(\hat f(x_1), \dots, \hat f(x_n)\big) && \text{(random)} \\
+\mu &= (\mu_1, \dots, \mu_n) && \text{(fixed, since it’s an average)}
+\end{aligned}
+$$
+
+where $\mu_i = E[\hat f(x_i)]$.
+
+(Note: $f(x)$ and $f$ the vector are different things now. The vector is just the function’s values at our $n$ inputs.)
+
+We solved $\hat y = Hy$ for the hat matrix $H = X(X^TX)^{-1}X^T$. $H$ is built only from the inputs, which we froze, so $H$ is fixed too. Then
+
+$$
+\hat y = Hy = H(f + e) = Hf + He
+$$
+
+So our prediction has a fixed part, $Hf$, and a random part, $He$.
+
+::: {#lr-steps}
+:::
+
+### Finding the bias
+
+Let’s take the expectation of both sides:
+
+$$
+\mu = E[\hat y] = E[Hf + He]
+$$
+
+::: {.callout-note .lr-step collapse="true" icon=false}
+## Step by step: why this is just $Hf$
+
+Since the expectation of a sum is the sum of the expectations, this is just
+
+$$
+= E[Hf] + E[He]
+$$
+
+And since $f$ isn’t random, $Hf$ is fixed, and $E[Hf] = Hf$; $H$ is also fixed, so we can move it outside the expected value operator:
+
+$$
+\begin{aligned}
+&= Hf + H\,E[e] \\
+&= Hf \qquad \text{(since } E[e] = 0\text{)}
+\end{aligned}
+$$
+:::
+
+$$
+\mu = Hf
+$$
+
+So our average prediction is just the projection of $f$ onto our plane!
+
+The bias is how far that is from $f$:
+
+$$
+f - \mu = f - Hf = (I - H)f
+$$
+
+Last time the squared bias was $(f(x) - \mu)^2$ at each $x$. Now we have one of those for each training input, so we square each entry and add them up, which is just the squared length of the vector:
+
+$$
+\text{total squared bias} = \sum_{i=1}^n \big(f(x_i) - \mu_i\big)^2 = \lVert(I - H)f\rVert^2
+$$
+
+In other words, the bias is whatever part of $f$ is perpendicular to the plane!
+
+::: {#lr-bias}
+:::
+
+### Finding the variance
+
+The variance at one input was $E\big[(\mu - \hat f(x))^2\big]$, so just like the bias, we add these up over all $n$ training inputs:
+
+$$
+\text{total variance} = \sum_{i=1}^n E\big[(\mu_i - \hat f(x_i))^2\big]
+$$
+
+::: {.callout-note .lr-step collapse="true" icon=false}
+## Step by step: from this sum to $\lVert He\rVert^2$
+
+$$
+= E\Big[\sum_{i=1}^n \big(\mu_i - \hat f(x_i)\big)^2\Big]
+$$
+
+(the sum of expectations is the expectation of the sum)
+
+$$
+= E\big[\lVert\hat y - \mu\rVert^2\big]
+$$
+
+Since the sum of squared entries is squared length of the vector.
+
+Then, since we solved for $\hat y$ and $\mu$ earlier:
+
+$$
+\hat y - \mu = (Hf + He) - Hf = He
+$$
+
+The fixed part cancels, and all that’s left is the random part! So
+:::
+
+$$
+\text{total variance} = E\big[\lVert He\rVert^2\big]
+$$
+
+Basically, the noise $e$ points off in some random direction in $n$-dimensional space, and $He$ is the projection onto our plane; the variance is how much noise the plane can see.
+
+::: {#lr-noise}
+:::
+
+:::: {.callout-note .lr-step collapse="true" icon=false}
+## Step by step: calculating $E\big[\lVert He\rVert^2\big]$
+
+To calculate $E\big[\lVert He\rVert^2\big]$, we need two facts about $H$:
+
+Since $H$ is a projection, $H^T = H$ ($H$ is symmetric), and $HH = H$ (projecting twice is the same as projecting once, since once you’re in the plane your projection just stays there).
+
+Then (squared length is a vector dotted with itself)
+
+$$
+\begin{aligned}
+\lVert He\rVert^2 &= (He)^T(He) \\
+&= e^TH^THe \\
+&= e^THHe && (H^T = H) \\
+&= e^THe && (HH = H)
+\end{aligned}
+$$
+
+Writing that out entry by entry,
+
+$$
+E\big[e^THe\big] = \sum_i \sum_j H_{ij}\,E[e_ie_j]
+$$
+
+($H$ is fixed, so only the $e$’s get averaged)
+
+Now, if we assume the same as last time, every $e_i$ has the same variance, $\mathrm{Var}(e)$, and $e_i$’s are uncorrelated, so $E[e_ie_j] = 0$ when $i \neq j$. With those, $E[e_ie_j]$ is $\mathrm{Var}(e)$ when $i = j$ (since the mean is zero, $E[e_i^2]$ is just the variance) and 0 otherwise. So every term with $i \neq j$ disappears:
+
+$$
+E\big[\lVert He\rVert^2\big] = \mathrm{Var}(e)\sum_i H_{ii} = \mathrm{Var}(e)\,\mathrm{tr}(H)
+$$
+
+where $\mathrm{tr}(H)$, the trace, is just the sum of the diagonal entries of $H$. And here’s the nice part: the trace of a projection is the dimension of whatever it projects onto!
+
+::: {.callout-note collapse="true" icon=false}
+## Why is the trace $p + 1$?
+
+$$
+\begin{aligned}
+\mathrm{tr}(H) &= \mathrm{tr}\big(X(X^TX)^{-1}X^T\big) \\
+&= \mathrm{tr}\big((X^TX)^{-1}X^TX\big) \\
+&= \mathrm{tr}(I) = p + 1,
+\end{aligned}
+$$
+
+using $\mathrm{tr}(AB) = \mathrm{tr}(BA)$.
+:::
+::::
+
+Our plane is spanned by the $p + 1$ columns of $X$ ($p$ features and the intercept), so
+
+$$
+\text{total variance} = (p + 1)\,\mathrm{Var}(e)
+$$
+
+So, it doesn’t even matter which features we pick!? Every column of $X$ costs exactly one $\mathrm{Var}(e)$.
+
+### So what happens when we add more features?
+
+Putting the two together:
+
+$$
+\begin{aligned}
+\text{total squared bias} &= \lVert(I - H)f\rVert^2 \\
+\text{total variance} &= (p + 1)\,\mathrm{Var}(e)
+\end{aligned}
+$$
+
+Now say we add features, going from $p$ of them to $q$, and keeping all the old ones. Our plane gets bigger, and the old plane sits inside the new one. Let’s call the old and new hat matrices $H_p$ and $H_q$.
+
+::: {.column-margin}
+::: {.wt-boxes}
+![$H_p$](02-linear-regression/box-smallhat.svg){fig-alt="A smiling black box wearing a flat orange boater hat."}
+
+![$H_q$](02-linear-regression/box-bighat.svg){fig-alt="The same smiling black box wearing a much taller orange hat with three ribbons and three bows."}
+:::
+:::
+
+Variance goes up by exactly $(q - p)\,\mathrm{Var}(e)$, and bias can only go down (or stay the same). This is the exact same intuition as before!
+
+We can even see this as a triangle: if we add a new dimension to our space (one more vector plotted), we see
+
+::: {#lr-nested}
+:::
+
+$f$ is floating above both planes, $H_qf$ is its projection onto the big plane, and $H_pf$ (the small model’s average prediction) is a rival point that also lives in the big plane. So by the Pythagorean theorem,
+
+$$
+\lVert(I - H_p)f\rVert^2 = \lVert(I - H_q)f\rVert^2 + \lVert(H_q - H_p)f\rVert^2
+$$
+
+(old bias = new bias + how far apart the two average predictions are)
+
+and the bias drops by $\lVert(H_q - H_p)f\rVert^2$, which is never negative.
+
+So every new feature has a guaranteed price (variance) and an uncertain payoff; this is why we get overfitting. (Even worse, all of this is measured at our training inputs, with fresh outputs there. Away from the training data, a new feature can cost even more than one $\mathrm{Var}(e)$.)
+
+::: {.callout-note collapse="true" icon=false}
+## So, how can we even tell if a feature is useful to add?
+
+We can’t see $f$, so we can’t check our inequality directly. But we can estimate both sides of it from the data, and ISLP chapter 3 has a whole lineup of tools for that:
+
+**The t-statistic:** for one feature, divide its coefficient by its standard error, which tells us how many standard deviations our $\hat\beta$ is away from zero. A big one (around 2 for the usual 5% cutoff) gives a small p-value, meaning noise alone probably didn’t do it. In a model with several features, it’s judging that feature after adjusting for all the others.
+
+**Confidence intervals:** the same information turned around, roughly $\hat\beta$ plus or minus 2 standard errors. If the interval includes zero, we can’t tell the feature apart from a useless one.
+
+**The F-statistic:** the same question for a group of features at once.
+
+$$
+F = \frac{(\mathrm{RSS}_p - \mathrm{RSS}_q)/(q - p)}{\mathrm{RSS}_q/(n - q - 1)},
+$$
+
+which is the drop in RSS per new feature divided by our estimate of $\mathrm{Var}(e)$. This is our inequality in disguise! Useless features give an $F$ close to 1 and useful ones give something bigger (how much bigger it has to be depends on $n$ and on how many features we have). For a single feature, $F$ is just $t$ squared.
+
+Why not just run lots of t-tests? Because if we try 100 useless features, about 5 of them will have a p-value below 0.05 by pure chance. The F-statistic adjusts for how many features we’re testing, so it doesn’t get fooled this way.
+
+**$R^2$:** the fraction of the variation in $y$ that our model explains, $1 - \mathrm{RSS}/\mathrm{TSS}$. It always goes up when we add a feature (the RSS can’t get worse, same triangle again!), so “did $R^2$ go up?” tells us nothing. But a really tiny increase is a hint that the feature isn’t doing much.
+
+**RSE (residual standard error):** $\sqrt{\mathrm{RSS}/(n - p - 1)}$, our estimate of the standard deviation of $e$. Unlike $R^2$, this can actually get worse when we add a feature, if the RSS only drops a little while $p$ goes up by one.
+
+**Collinearity and VIF:** a useful feature can look useless if it’s highly correlated with one that’s already in the model, because the standard error of its coefficient blows up and its t-statistic shrinks. The variance inflation factor, $\mathrm{VIF} = 1/(1 - R^2)$ with the $R^2$ from regressing that feature on all the others, measures this: 1 means no problem, and past 5 or 10 is the rule of thumb for trouble.
+
+### So, once we know if a feature helps, how do we choose which ones to use?
+
+(For example, features can be useful individually, but also highly collinear. How do we build the model from that?)
+
+With $p$ features there are $2^p$ possible subsets to pick from, and for $p = 30$ that’s already over a billion. So we have shortcuts!
+
+**Forward selection:** start with just the intercept, add whichever feature gives the lowest RSS, and repeat until some stopping rule kicks in. It’s greedy, so it can add a feature early that turns out to be redundant later.
+
+**Backward selection:** start with every feature and keep removing the one with the largest p-value, until (for example) everything left is below some threshold. It can’t be used when we have more features than data points, since we can’t even fit the full model then (the F-statistic breaks there too), while forward selection always works.
+
+**Mixed selection:** forward selection, except that whenever a feature already in the model sees its p-value rise past some threshold, we take it back out. This fixes forward selection’s greedy problem.
+:::
+
+Still, linear models are super easy to build and interpret! (And, we can model linear combinations of nonlinear features; if we want to see how a P/E ratio affects a stock’s price, we can use a linear regression on P/E to see, as long as we think the underlying relationship between P/E and price is linear.)
+
+So that’s what’s inside the box: draw a plane, drop a perpendicular, and hope the world is at least a little bit linear!
+
+## Sources
+
+::: {.wt-draft}
+- Gareth James, Daniela Witten, Trevor Hastie, Robert Tibshirani and Jonathan Taylor, [*An Introduction to Statistical Learning, with Applications in Python*](https://www.statlearning.com) (Springer, 2023). Sections 3.1 and 3.2 for least squares, the t-statistic, the F-statistic, $R^2$, the RSE and the selection methods; section 3.3.3 for collinearity and the VIF.
+- Trevor Hastie, Robert Tibshirani and Jerome Friedman, [*The Elements of Statistical Learning*](https://doi.org/10.1007/978-0-387-84858-7), 2nd edition (Springer, 2009). Section 3.2 for the matrix form of least squares and the projection picture; section 7.3 for the bias and variance of a linear fit.
+:::
