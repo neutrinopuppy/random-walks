@@ -1,6 +1,6 @@
 // Figures for the conditional expectation chapter.
 // Plain JavaScript, no libraries. Each figure fills an empty <div> in the chapter:
-//   <div id="ce-tree"></div>      what can happen in the first few flips, and where each case leaves us
+//   <div id="ce-tree"></div>      what can happen in the first few flips; T and HT loop around to Start
 //   <div id="ce-disjoint"></div>  a die roll: the chances of 1 and of 2 add
 //   <div id="ce-loop"></div>      flipping until HHHH: every T goes back to the start
 //   <div id="ce-games"></div>     simulated games, grouped by how they opened, with a between / within toggle
@@ -77,26 +77,26 @@
   // ================================================================== 1. the first few flips
   function initTree(root) {
     figure(root, "What can happen when we start flipping");
-    var s = canvas(root, 600, 225, "A tree of the first flips. Tails first: one flip used, then we start again. Heads then tails: two flips used, then we start again. Heads then heads: done in two flips.");
+    var s = canvas(root, 600, 306, "A tree of the first flips. Tails first: one flip used, and a dashed arrow loops back to the start. Heads then tails: two flips used, and a dashed arrow loops back to the start. Heads then heads: done in two flips.");
     var solid = arrowHead(s, C.ink), faint = arrowHead(s, C.noise);
+    var back = { fill: "none", stroke: C.noise, "stroke-width": 1.5, "stroke-dasharray": "5 4", "marker-end": faint };
 
-    edge(s, 103, 93, 190, 54, solid);    label(s, 138, 62, "1/2");
-    edge(s, 103, 117, 190, 151, solid);  label(s, 138, 153, "1/2");
-    edge(s, 237, 153, 305, 131, solid);  label(s, 268, 130, "1/2");
-    edge(s, 237, 167, 305, 189, solid);  label(s, 268, 197, "1/2");
-    edge(s, 239, 45, 462, 45, faint, true);   label(s, 350, 35, "+1 flip");
-    edge(s, 365, 125, 462, 125, faint, true); label(s, 414, 114, "+2 flips");
+    edge(s, 105, 129, 203, 90, solid);   label(s, 146, 98, "1/2");
+    edge(s, 105, 151, 203, 190, solid);  label(s, 146, 190, "1/2");
+    edge(s, 252, 193, 347, 176, solid);  label(s, 297, 173, "1/2");
+    edge(s, 252, 207, 347, 229, solid);  label(s, 297, 238, "1/2");
 
-    pill(s, 66, 105, 70, "Start");
-    pill(s, 215, 45, 44, "T");
-    pill(s, 215, 160, 44, "H");
-    pill(s, 335, 125, 56, "HT");
-    pill(s, 335, 195, 56, "HH", "done");
-    pill(s, 530, 45, 124, "Start again", "ghost");
-    pill(s, 530, 125, 124, "Start again", "ghost");
-    label(s, 372, 199, "done in 2 flips!", "start");
+    // tails first: loop over the top, back to Start
+    back.d = "M230 64 C230 12 70 12 70 122";  svg("path", back, s);  label(s, 150, 22, "+1 flip");
+    // heads then tails: loop under the bottom, back to Start
+    back.d = "M380 251 C380 300 70 300 70 158"; svg("path", back, s); label(s, 225, 298, "+2 flips");
 
-    el("p", { "class": "wt-fig-cap" }, root, "A dashed arrow means we are back where we started, just a few flips later.");
+    pill(s, 70, 140, 70, "Start");
+    pill(s, 230, 80, 44, "T");
+    pill(s, 230, 200, 44, "H");
+    pill(s, 380, 170, 56, "HH", "done");
+    pill(s, 380, 235, 56, "HT");
+    label(s, 417, 174, "done in 2 flips!", "start");
   }
 
   // ================================================================== 2. disjoint events
