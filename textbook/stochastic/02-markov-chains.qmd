@@ -1,0 +1,589 @@
+---
+title: "Markov chains"
+description: "Or, everything is linear algebra"
+chapter: 2                    # second chapter of the Stochastic processes sequence (the folder names the sequence)
+date: 2026-12-29              # used to order the Latest list on the home page; not shown on chapter pages
+hide-label: true              # no "Stochastic processes · Chapter 2" line above the title
+resources:
+  - "02-markov-chains/*"
+include-after-body:
+  text: |
+    <script src="02-markov-chains/figures.js" defer></script>
+---
+
+Have you ever thought of a coin-flipping problem and said, “hey, that looks like graph theory?” (Note: you don’t have to know graph theory to understand this chapter, but this chapter might help you get a good idea of some parts of graph theory!)
+
+Let’s go back to [last week’s](01-conditional-expectation.qmd) image:
+
+::: {#mc-last-week}
+:::
+
+This seems, a bit, like a weighted graph! We can redraw it as one, where each vertex is a state we could be in, and the weight on each arrow is the probability of making that move:
+
+::: {#mc-hh}
+:::
+
+Which means, we might be able to apply graph theory, linear algebra, and a little abstract algebra to simplify this very computational problem.
+
+## What is a Markov chain?
+
+Let’s start with a simpler example: what happens after you flip a coin once? In a concession to physics, I’ll use the results of Diaconis, Holmes and Montgomery (2007), who found that “vigorously” (i.e. normally) flipped coins tend to come up more often on the face they started with (about 51% of the time, vs 49% for the opposite face).
+
+So, we can make this graph between the states (the possible scenarios our coin could be in, which for this case are heads-up or tails-up). This is specifically called a *transition graph*:
+
+::: {#mc-coin}
+:::
+
+However, mathematicians are notoriously bad at drawing (I personally get a computer to make these images for me), so instead we use a matrix to represent this. If the rows represent the starting state, and the columns represent the ending state, then we write
+
+$$
+P = \begin{array}{r|cc} & \text{heads} & \text{tails} \\ \hline \text{heads} & 0.51 & 0.49 \\ \text{tails} & 0.49 & 0.51 \end{array}
+$$
+
+Here $P_{ij}$ (the entry of $P$ in the $i$th row and $j$th column) $= P(X_{n+1} = j \mid X_n = i)$, the probability we end up in the $j$th state on the next move after starting in the $i$th. ($X_n$ is just the state after $n$ flips.) This is also an adjacency matrix for the graph, where the entry $P_{ij}$ is the weight on the arrow from vertex $i$ to vertex $j$ (representing states $i$ and $j$).
+
+To get the probability distribution of states at the next step, we just multiply the distribution at this step (written as a row) by $P$:
+
+$$
+\begin{aligned}
+&\begin{pmatrix} P(X_n = \text{heads}) & P(X_n = \text{tails}) \end{pmatrix} P \\
+&\quad = \begin{pmatrix} P(X_{n+1} = \text{heads}) & P(X_{n+1} = \text{tails}) \end{pmatrix}
+\end{aligned}
+$$
+
+:::: {.callout-note collapse="true" icon=false}
+## Why?
+
+This is the same weighted average from last week, where we split up by which state the coin is in right now. To end up on heads, we either start on heads and stay there, or start on tails and flip over:
+
+$$
+\begin{aligned}
+P(X_{n+1} = H) &= P(X_n = H)\,P_{HH} + P(X_n = T)\,P_{TH} \\
+&= 0.51\,P(X_n = H) + 0.49\,P(X_n = T)
+\end{aligned}
+$$
+
+This is just the row $\begin{pmatrix} P(X_n = H) & P(X_n = T) \end{pmatrix}$ times the first column of $P$, which is how we multiply a row vector by a matrix (the tails entry is the same thing, but with the second column).
+
+On the graph, this means that to find the probability of ending up at a vertex, we add up all of the arrows pointing into it (each arrow’s weight, times the probability that we were at the vertex it started from).
+
+For example, if we hand over the coin heads-up, our starting distribution is $\begin{pmatrix} 1 & 0 \end{pmatrix}$, and $\begin{pmatrix} 1 & 0 \end{pmatrix} P = \begin{pmatrix} 0.51 & 0.49 \end{pmatrix}$, which is just the top row of $P$ (as it should be, yay!).
+::::
+
+The important thing that allows us to do this is that our next state only depends on the current one. (It doesn’t matter if we got heads or tails 2 flips ago, as long as we’re flipping from heads now.) Otherwise, we couldn’t draw this as a graph or write it as a matrix (at least, one where the rows and columns represented only one state).
+
+We call this property (the next state only depends on the present, not the past) the *Markov property*, or more casually *memorylessness*, and it is what defines a Markov chain.
+
+We are also assuming *timelessness*: the weights on the arrows never change. Flip 1 and flip 100 both use the same 51/49, which is why one matrix $P$ is enough for every step. (The formal name for this is *time-homogeneous*.)
+
+The matrix of transitions between states of a Markov chain is called a *transition matrix*. In general, any process with the Markov property is a Markov chain.^[So, if you’ve seen the movie *Memento*, in which a man has short-term memory loss, that’s literally a Markov chain; his future actions only depend on his present state (which *can* be influenced by past actions!) and not on any past actions that give the exact same present state. (The notes to himself don’t break this; they’re just part of his present state! In general, we can turn a process with memory into a Markov chain by putting the parts of the past that we need into the state.)]
+
+The matrices we are looking at here are *stochastic matrices*, which represent probabilities; in stochastic matrices, the rows sum to 1, and no entry is negative (like the rules for a probability distribution!). We see that our $P$ above, for the realistic coin flips, is a stochastic matrix.
+
+## Three flips later
+
+<!-- Title: you asked for help with this one. Other options: "Walking the graph", "One step at a time", or your "Step-by-step". -->
+
+So, let’s say you’re flipping a coin, and if it comes up heads you win. You can give it to your opponent (who will be flipping it) with whatever side up you want. If they’ll flip it immediately, you obviously want to give it to them heads-side up, and then you have a 51% chance of winning.
+
+However, let’s say your opponent is a physicist, and thus understands that coins are not perfectly fair. They look at the coin skeptically, and then say that they’ll flip it three times, and only the third flip counts. (Each flip starts from however the last one landed.) Even if you can still hand it to them with whatever side up you want, does it matter?
+
+Despair not, for we have matrices! And we can use them to find the probability distribution after any number of flips!
+
+We know $P_{ij} = P(X_{n+1} = j \mid X_n = i)$. Since the weights on our arrows never change, it doesn’t matter what $n$ is; the probability $P_{ij}$ will be the same (the matrix entries are constant). So, since we want to find $P(X_{n+3} = j \mid X_n = i)$, we can write this as a sum over everywhere the coin could be in between (this is the same weighted average as before, just done twice):
+
+$$
+\begin{aligned}
+P(X_{n+3} = j \mid X_n = i) = \sum_{i_1} \sum_{i_2} \; & P(X_{n+1} = i_1 \mid X_n = i) \\
+\times \; & P(X_{n+2} = i_2 \mid X_{n+1} = i_1) \\
+\times \; & P(X_{n+3} = j \mid X_{n+2} = i_2)
+\end{aligned}
+$$
+
+So, $i$ is the side you hand to the physicist, $j$ is the final flip that decides your bet, and $i_1$ and $i_2$ are the flips in between (which is why we sum over them).
+
+(Honestly, the last factor should be the chance of $j$ given the whole route so far: $i$, then $i_1$, then $i_2$. Because only the present matters, we get to throw away everything except $i_2$.)
+
+But, we said before that $P(X_{n+3} = j \mid X_{n+2} = i_2) = P(X_{n+1} = j \mid X_n = i_2)$; since the weights on the arrows never change, the $n$ doesn’t matter, so we can write
+
+$$
+P(X_{n+3} = j \mid X_n = i) = \sum_{i_1} \sum_{i_2} P_{i\,i_1}\,P_{i_1 i_2}\,P_{i_2 j}
+$$
+
+since each of the indices only differ by 1, we write in terms of our matrix $P$.
+
+Hm, we have a sum over a lot of different intermediate states… this looks like linear algebra! Indeed, this is the rule for multiplying matrices, used twice:
+
+$$
+\sum_{i_1} \sum_{i_2} P_{i\,i_1}\,P_{i_1 i_2}\,P_{i_2 j} = (P^3)_{ij}
+$$
+
+This makes sense; we’re just moving to a different state 3 times.
+
+:::: {.callout-note collapse="true" icon=false}
+## Why?
+
+On the graph, each term in that sum is one route of three arrows from $i$ to $j$, and its probability is just the three weights multiplied together; $P^3$ adds up all of the routes.^[For the graph theory enthusiasts: if every arrow had weight 1, the entries of $P^3$ would count the routes of length 3. With probabilities on the arrows, they weigh the routes instead. This counting version (where every arrow has weight 1, so there are no probabilities involved) actually has applications in social networks (the squared matrix counts the mutual friends of any two people, and the cubed matrix lets us count triangles of friends), and in finding the shortest route between two vertices (it’s the first power where their entry isn’t 0).] For example, here are the four ways to start on heads and end on heads:
+
+| Route | Weight |
+|:--|:--|
+| H → H → H → H | 0.51 × 0.51 × 0.51 = 0.132651 |
+| H → H → T → H | 0.51 × 0.49 × 0.49 = 0.122451 |
+| H → T → H → H | 0.49 × 0.49 × 0.51 = 0.122451 |
+| H → T → T → H | 0.49 × 0.51 × 0.49 = 0.122451 |
+| All four | 0.500004 |
+::::
+
+::: {#mc-routes}
+:::
+
+So, we get
+
+$$
+P^3 = \begin{pmatrix} 0.500004 & 0.499996 \\ 0.499996 & 0.500004 \end{pmatrix}
+$$
+
+So, your edge is basically gone, but not completely!
+
+## Long-run results
+
+What happens as the physicist gets more suspicious and starts flipping the coin more and more times before the deciding flip? We can use linear algebra to simplify the calculation. As you may have seen before, we can diagonalize a matrix to make it easier to raise to a power. For us, this gives
+
+$$
+\begin{gathered}
+P = C D C^{-1} \\[6pt]
+C = \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}, \quad D = \begin{pmatrix} 1 & 0 \\ 0 & 0.02 \end{pmatrix}, \quad C^{-1} = \begin{pmatrix} 0.5 & 0.5 \\ 0.5 & -0.5 \end{pmatrix}
+\end{gathered}
+$$
+
+:::: {.callout-note collapse="true" icon=false}
+## Wait, what are $C$ and $D$?
+
+An eigenvector of $P$ is a special vector that $P$ only scales (it doesn’t change the relative weight of the entries): multiply by $P$ and you get the same vector back, times a number (its eigenvalue). We have two eigenvalues, each with an eigenvector:
+
+The first is $(1, 1)$, with eigenvalue 1:
+
+$$
+\begin{pmatrix} 0.51 & 0.49 \\ 0.49 & 0.51 \end{pmatrix} \begin{pmatrix} 1 \\ 1 \end{pmatrix} = \begin{pmatrix} 0.51 + 0.49 \\ 0.49 + 0.51 \end{pmatrix} = 1 \begin{pmatrix} 1 \\ 1 \end{pmatrix}
+$$
+
+The second is $(1, -1)$, with eigenvalue 0.02:
+
+$$
+\begin{pmatrix} 0.51 & 0.49 \\ 0.49 & 0.51 \end{pmatrix} \begin{pmatrix} 1 \\ -1 \end{pmatrix} = \begin{pmatrix} 0.51 - 0.49 \\ 0.49 - 0.51 \end{pmatrix} = 0.02 \begin{pmatrix} 1 \\ -1 \end{pmatrix}
+$$
+
+$C$ is those two eigenvectors side by side as columns, and $D$ holds their eigenvalues. Reading $C D C^{-1}$ from right to left: $C^{-1}$ splits a vector into its $(1, 1)$ part and its $(1, -1)$ part^[This is called a change of basis from our normal space (vectors defined by a set of x, y, etc coordinates) to a space defined by which eigenvectors (where the “coordinates” correspond to how many of each eigenvector make you up).], $D$ scales each part by its own eigenvalue, and $C$ puts the pieces back together.
+
+If we do this $n$ times in a row, each $C^{-1}$ cancels with the $C$ next to it (since $C^{-1} C = I$), so we only have to raise $D$ to the $n$th power. That’s easy, since $D$ is diagonal (yay!).
+::::
+
+So $P^n$ (representing the transition matrix for $n$ flips at once) is just
+
+$$
+\begin{aligned}
+P^n = C D^n C^{-1} &= \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix} \begin{pmatrix} 1^n & 0 \\ 0 & 0.02^n \end{pmatrix} \begin{pmatrix} 0.5 & 0.5 \\ 0.5 & -0.5 \end{pmatrix} \\[6pt]
+&= \frac{1}{2} \begin{pmatrix} 1 + 0.02^n & 1 - 0.02^n \\ 1 - 0.02^n & 1 + 0.02^n \end{pmatrix}
+\end{aligned}
+$$
+
+(With $n = 3$, $0.02^3 = 0.000008$, and half of $1.000008$ is $0.500004$. Thanks math!)
+
+As $n$ goes to infinity, the $0.02^n$ term approaches 0, and $C D^n C^{-1}$ approaches
+
+$$
+\begin{pmatrix} 0.5 & 0.5 \\ 0.5 & 0.5 \end{pmatrix}
+$$
+
+(so, we lose our advantage).
+
+We see that both rows converge to the same distribution (which we call the steady state)… and if we look closely, that distribution is just an eigenvector with eigenvalue 1. This makes sense; if the Markov chain does converge to some steady state $\pi = \begin{pmatrix} P(X_\infty = H) & P(X_\infty = T) \end{pmatrix}$, we will have $\pi P = \pi$; $\pi$ is a left eigenvector of $P$ with eigenvalue 1. On a graph, this means that the probability of being at each vertex is the same after we take one step; we are literally going nowhere (stationary)!
+
+(The coin itself keeps flipping, but the probabilities have stopped moving: on every step, exactly as much probability “flows into” each vertex as “flows out of” it.)
+
+::: {#mc-steady}
+:::
+
+Because of this, we call any probability distribution $\pi$, where $\pi P = \pi$ for some transition matrix $P$, a *stationary distribution*. In some cases, like the $P$ above, we see that each row of $P^n$ naturally converges to this stationary $\pi$, in which case we call it a *limiting distribution*.
+
+Every stochastic matrix (with finitely many states)^[This can fail if we have infinitely many states; for example, a random walk on all of the integers (stepping left or right with probability 1/2 each) has no stationary distribution at all.] must have a stationary distribution; since we defined a stochastic matrix such that the sum of the elements in each row must be equal to 1, it must have an eigenvalue of 1 (with right eigenvector $\begin{pmatrix} 1 & 1 & \cdots & 1 \end{pmatrix}$ written as a column); the corresponding left eigenvector $\pi$ is not necessarily the all-ones vector, but it must always exist since the eigenvalue exists (a matrix and its transpose have the same eigenvalues). However, we still need to check that $\pi$ can be chosen with no negative entries (otherwise, we couldn’t scale it into a probability distribution).
+
+:::: {.callout-note collapse="true" icon=false}
+## Why can $\pi$ be chosen with no negative entries?
+
+Take any left eigenvector $v$ with $vP = v$. Some of its entries might be negative, so let’s fix that by taking the absolute value of every entry and call the result $|v|$.
+
+Look at one entry of $|v|P$:
+
+$$
+\big(|v|P\big)_j = \sum_i |v_i|\,P_{ij} \;\ge\; \Big| \sum_i v_i\,P_{ij} \Big| = |v_j|
+$$
+
+(the middle step is the triangle inequality, which only works because every $P_{ij}$ is nonnegative, and the last step is just $vP = v$). So, every entry of $|v|P$ is at least as big as the matching entry of $|v|$.
+
+But now add up all the entries:
+
+$$
+\sum_j \big(|v|P\big)_j = \sum_i |v_i| \sum_j P_{ij} = \sum_i |v_i|
+$$
+
+(since each row of $P$ sums to 1). So, each entry of $|v|P$ is at least as big as the matching entry of $|v|$, but they add up to the same total; the only way that can happen is if they’re all exactly equal. Thus, $|v|P = |v|$.
+
+So, $|v|$ is a left eigenvector with no negative entries, and we can divide it by its total to get a stationary distribution (yay!).
+::::
+
+:::: {.callout-note collapse="true" icon=false}
+## General case
+
+In general, if a coin lands on the side it started on with probability $p$, we can use the same $C$, and the 0.02 just becomes $2p - 1$ (so, the closer $p$ is to 1/2, the faster the coin forgets which side it started on!):
+
+$$
+\begin{gathered}
+P = \begin{pmatrix} p & 1-p \\ 1-p & p \end{pmatrix} \\[6pt]
+P^n = \frac{1}{2} \begin{pmatrix} 1 + (2p-1)^n & 1 - (2p-1)^n \\ 1 - (2p-1)^n & 1 + (2p-1)^n \end{pmatrix}
+\end{gathered}
+$$
+::::
+
+So: do we always get a limiting distribution, the same one no matter where we start?
+
+## Back to graph theory
+
+Let’s look at a more complicated transition graph: a random walk around a square, where at each step we move to one of the two neighboring corners, with probability 1/2 each.
+
+::: {#mc-square}
+:::
+
+$$
+P = \begin{pmatrix} 0 & \tfrac12 & 0 & \tfrac12 \\ \tfrac12 & 0 & \tfrac12 & 0 \\ 0 & \tfrac12 & 0 & \tfrac12 \\ \tfrac12 & 0 & \tfrac12 & 0 \end{pmatrix}
+$$
+
+We see that either we’re in the odd states (corners 1 and 3) or the even states (corners 2 and 4), depending on what step we’re on. This is because every arrow goes from an odd corner to an even corner (or the other way around), so we switch between odd and even on every step. We can see this in the powers of $P$, which just alternate between two matrices:
+
+$$
+\begin{aligned}
+P^{\text{odd}} &= \begin{pmatrix} 0 & \tfrac12 & 0 & \tfrac12 \\ \tfrac12 & 0 & \tfrac12 & 0 \\ 0 & \tfrac12 & 0 & \tfrac12 \\ \tfrac12 & 0 & \tfrac12 & 0 \end{pmatrix} \\[8pt]
+P^{\text{even}} &= \begin{pmatrix} \tfrac12 & 0 & \tfrac12 & 0 \\ 0 & \tfrac12 & 0 & \tfrac12 \\ \tfrac12 & 0 & \tfrac12 & 0 \\ 0 & \tfrac12 & 0 & \tfrac12 \end{pmatrix}
+\end{aligned}
+$$
+
+Thus, even if we have a steady state
+
+$$
+\pi = \begin{pmatrix} \tfrac14 & \tfrac14 & \tfrac14 & \tfrac14 \end{pmatrix}
+$$
+
+(we can check that $\pi P = \pi$), the rows of $P^n$ never actually converge to it; they just keep switching back and forth. So, we have a stationary distribution, but not a limiting distribution! In linear algebra terms, this $P$ has an eigenvalue of $-1$ (with eigenvector $(1, -1, 1, -1)$), and $(-1)^n$ never goes to 0 like our $0.02^n$ did.
+
+Another example is this:
+
+::: {#mc-islands}
+:::
+
+$$
+P = \begin{array}{r|ccccc} & S & a_1 & a_2 & b_1 & b_2 \\ \hline S & \tfrac12 & \tfrac13 & 0 & \tfrac16 & 0 \\ a_1 & 0 & \tfrac12 & \tfrac12 & 0 & 0 \\ a_2 & 0 & \tfrac12 & \tfrac12 & 0 & 0 \\ b_1 & 0 & 0 & 0 & \tfrac12 & \tfrac12 \\ b_2 & 0 & 0 & 0 & \tfrac12 & \tfrac12 \end{array}
+$$
+
+We see that there are two separate pieces of the graph (call them islands A and B); once we enter one, we can’t return to the other.
+
+So, while we can have a stationary distribution:
+
+$$
+\begin{aligned}
+\pi_A &= \begin{pmatrix} 0 & \tfrac12 & \tfrac12 & 0 & 0 \end{pmatrix} \\
+\text{or} \quad \pi_B &= \begin{pmatrix} 0 & 0 & 0 & \tfrac12 & \tfrac12 \end{pmatrix}
+\end{aligned}
+$$
+
+(or any mix of the two, like $\begin{pmatrix} 0 & \tfrac14 & \tfrac14 & \tfrac14 & \tfrac14 \end{pmatrix}$)
+
+We can’t have a limiting distribution. A limiting distribution is always a steady-state distribution when it exists, but we see here that when we take $P^n$ we get
+
+$$
+\lim_{n \to \infty} P^n = \begin{pmatrix} 0 & \tfrac13 & \tfrac13 & \tfrac16 & \tfrac16 \\ 0 & \tfrac12 & \tfrac12 & 0 & 0 \\ 0 & \tfrac12 & \tfrac12 & 0 & 0 \\ 0 & 0 & 0 & \tfrac12 & \tfrac12 \\ 0 & 0 & 0 & \tfrac12 & \tfrac12 \end{pmatrix}
+$$
+
+The powers do settle down to a steady state for each row, but the rows themselves disagree: where we end up depends on where we started. This $P$ has the eigenvalue 1 *twice* (once per island).
+
+This is what we call a *reducible* matrix (each island is a smaller stochastic matrix sitting inside $P$ that never sends anything back out).^[Not every reducible chain has this problem! Last week’s HH game is also reducible (we can’t get back from HH), but there’s only one place to end up, so every row of $P^n$ converges to $\begin{pmatrix} 0 & 0 & 1 \end{pmatrix}$. We need at least two islands for the limit to depend on where we started.] This is also why there are infinitely many steady states; each smaller matrix has a steady state, and any combination of those that makes all the probabilities add to 1 works:
+
+$$
+\pi = c\,\pi_A + (1-c)\,\pi_B = \begin{pmatrix} 0 & \tfrac{c}{2} & \tfrac{c}{2} & \tfrac{1-c}{2} & \tfrac{1-c}{2} \end{pmatrix}
+$$
+
+for any $c$ between 0 and 1 (so, $c = 1/2$ gives the $\begin{pmatrix} 0 & \tfrac14 & \tfrac14 & \tfrac14 & \tfrac14 \end{pmatrix}$ from before). Here, $c$ is just the probability that we end up on island A; if we start at $S$, that’s $c = 2/3$, which is the top row of our limit of $P^n$!
+
+:::: {.callout-note collapse="true" icon=false}
+## Why does any mix work (and nothing else)?
+
+Let’s check that $\pi = c\,\pi_A + (1 - c)\,\pi_B$ is stationary. Since matrix multiplication is linear, we can multiply each piece by $P$ separately:
+
+$$
+\pi P = c\,\pi_A P + (1-c)\,\pi_B P = c\,\pi_A + (1-c)\,\pi_B = \pi
+$$
+
+(since $\pi_A P = \pi_A$ and $\pi_B P = \pi_B$). We also need $\pi$ to be a probability distribution; no entry is negative as long as $c$ is between 0 and 1, and the entries add up to $c + (1 - c) = 1$ (yay!).
+
+However, are these the only ones? Let’s look at $\pi P = \pi$ one column at a time. The only arrow into $S$ is its own loop, so the $S$ column gives
+
+$$
+\pi_S = \tfrac12\,\pi_S
+$$
+
+Thus, $\pi_S = 0$; in the steady state, we’ve already left the start. Then, the $a_1$ column gives
+
+$$
+\pi_{a_1} = \tfrac13\,\pi_S + \tfrac12\,\pi_{a_1} + \tfrac12\,\pi_{a_2} = \tfrac12\,\pi_{a_1} + \tfrac12\,\pi_{a_2}
+$$
+
+so $\pi_{a_1} = \pi_{a_2}$, and in the same way $\pi_{b_1} = \pi_{b_2}$. So, the only choice we have left is how much total probability goes on island A (that’s $c$); the rest goes on island B.
+::::
+
+### So when does it work? (Terms & definitions)
+
+We can now say what was special about the coin flip, in graph language:
+
+- *Irreducible*: we can get from every vertex to every other vertex by following arrows. (This is called a strongly connected graph.) The coin and the square are irreducible; the islands are not.
+- *Aperiodic*: look at every round trip from a vertex back to itself, and take the greatest common divisor of their lengths. That number is the vertex’s period, and aperiodic means the period is 1. On the square every round trip has even length, so the period is 2. (This is called a bipartite graph.) The coin has a round trip of length 1 (it can go heads to heads), so it is aperiodic.
+- *Regular*: some power $P^n$ has no zeros in it at all. On a graph, this means that there’s some number $n$ where we can get from any vertex to any other vertex in exactly $n$ steps. The coin is regular with $n = 1$. The square never is (half the entries of every $P^n$ are zero), and neither are the islands (their block of zeros never fills in).
+
+It turns out that (as long as we have finitely many states) a chain is regular exactly when it’s both irreducible and aperiodic^[See Dobrow, sections 3.6 and 3.10, for the proof!]. And, regular chains are the ones that behave like our coin:
+
+**The limit theorem.** If $P$ is regular, then every row of $P^n$ converges to the same $\pi$. That $\pi$ is the only stationary distribution, and every entry of it is positive.^[See Dobrow, section 3.10, for the proof!]
+
+In terms of linear algebra, this happens exactly when 1 is the only eigenvalue with absolute value 1 (and it only shows up once)^[This comes from the Perron-Frobenius theorem, which I’m not proving here (see Dobrow, Lemma 3.15 and Theorem 3.16 in section 3.10; for the full proof, Dobrow points to Horn and Johnson, 1990). Also, not every $P$ can be diagonalized like our coin’s, but this still holds.]. Then, every other eigenvalue goes to 0 when we raise it to the $n$th power, just like our $0.02^n$ did.
+
+A summary of all these weird cases:
+
+| | Coin | Square | Islands |
+|:--|:--|:--|:--|
+| Can get from anywhere to anywhere (irreducible)? | Yes | Yes | No |
+| Period | 1 | 2 | 1 on each island |
+| Regular? | Yes | No | No |
+| Stationary distributions | One | One | Many |
+| Rows of $P^n$ | All go to $\begin{pmatrix} \tfrac12 & \tfrac12 \end{pmatrix}$ | Flip-flop forever | Converge, but disagree |
+| Eigenvalues of size 1 | $1$ | $1$ and $-1$ | $1$, twice |
+
+Irreducible chains (even the periodic ones!) also give us two more nice results^[Both of these are from Dobrow, Theorem 3.6 (so, see there for the proofs!).]:
+
+- The stationary distribution is unique, and $\pi_j$ is the long-run fraction of time the chain spends at $j$. For example, $P^n$ never converges for the square, but we still spend 1/4 of our time on each corner.
+- $\pi_j$ = 1 / (the expected number of steps to come back to $j$, starting from $j$). For the coin, $\pi$ = 1/2 on heads, so starting from heads we expect to wait 2 flips to see heads again. (This is a “how many flips until…” question just like last week’s, and we just answered it with an eigenvector!)
+
+If periodicity is our only problem, we can fix it by adding self-loops (this is called making the walk “lazy”). For example, let’s say that at each corner of the square, we stay where we are with probability 1/2, and otherwise move like before. Now, we can get back to a corner in 1 step, so the chain is aperiodic; $P^2$ already has no zeros, and the rows of $P^n$ converge to $\begin{pmatrix} \tfrac14 & \tfrac14 & \tfrac14 & \tfrac14 \end{pmatrix}$.
+
+::: {#mc-lazy}
+:::
+
+Here’s one more nice result from graph theory! Let’s say our graph has two-way edges, and at each step we move to a random neighbor (each with equal probability). Then, the stationary distribution is
+
+$$
+\pi_v = \frac{\text{number of edges at } v}{2 \times \text{total number of edges}}
+$$
+
+So, the more edges a vertex has, the more time we spend there^[See Dobrow, section 3.2.]. (For the square, each corner has 2 edges out of 4 total, so we get $2 / (2 \times 4) = 1/4$, like before.) This is basically how Google’s original PageRank worked; a page’s rank is its stationary probability for a “random surfer” clicking on links (plus a small chance of jumping to a completely random page, which makes the chain regular).
+
+:::: {.callout-note collapse="true" icon=false}
+## Side tangent: abstract algebra?
+
+If we multiply two stochastic matrices, we get another stochastic matrix. This multiplication is associative, and the identity matrix (which is just taking zero steps) is also stochastic. A set with an associative operation and an identity is called a *monoid*, so that’s what stochastic matrices are!
+
+However, they’re not a group, since for that we’d also need inverses. Our coin’s $P$ does have an inverse:
+
+$$
+P^{-1} = \begin{pmatrix} 25.5 & -24.5 \\ -24.5 & 25.5 \end{pmatrix}
+$$
+
+but it has negative “probabilities”, so it’s not a stochastic matrix (basically, we can’t un-flip a coin). This is actually why $P^n$ can forget where it started; in a group, we could always multiply by the inverse to get back to where we were, so nothing would ever be forgotten.
+
+So, what can we do with a monoid? Let’s ignore the probabilities, and just look at which arrows exist; we replace every nonzero entry of $P$ with a 1, and call this the *pattern* of $P$. The pattern of $P^n$ tells us which states we can get between in exactly $n$ steps. We can find it by multiplying patterns like matrices (except anything bigger than 0 just becomes 1), so the patterns are also a monoid.
+
+But, this monoid is finite! If we have $k$ states, a pattern is a $k$ by $k$ grid of 0s and 1s, and there are only $2^{k \times k}$ of those. So, the patterns of $P, P^2, P^3, \ldots$ have to repeat eventually, and after that they just cycle. (This is true for the powers of any element of a finite monoid.)
+
+Let’s look at our three examples. For the coin, the pattern is all 1s right away and stays that way, so the cycle has length 1.
+
+For the square, the patterns alternate between two grids forever, so the cycle has length 2:
+
+$$
+\text{odd } n: \begin{pmatrix} 0 & 1 & 0 & 1 \\ 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 \\ 1 & 0 & 1 & 0 \end{pmatrix} \qquad \text{even } n: \begin{pmatrix} 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 \\ 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 \end{pmatrix}
+$$
+
+For the islands, the pattern stops changing at $n = 2$, but it still has zeros in it; the cycle has length 1, but we never get to all 1s:
+
+$$
+\begin{pmatrix} 1 & 1 & 1 & 1 & 1 \\ 0 & 1 & 1 & 0 & 0 \\ 0 & 1 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 & 1 \\ 0 & 0 & 0 & 1 & 1 \end{pmatrix}
+$$
+
+So, a chain is regular when its patterns reach all 1s, and (for an irreducible chain) the length of the cycle is the period^[The aperiodic case is Dobrow, Lemma 3.14 and Proposition 3.13 (section 3.10); for periodic chains, see Norris, *Markov Chains*, section 1.8.]. We didn’t use the actual probabilities at all here! Whether a chain is regular only depends on which arrows exist. (We still need the probabilities, and the eigenvectors, to find what it converges to.)
+
+Our coin is a random walk on a group; if heads is 0 and tails is 1, each flip adds 1 (mod 2) with probability 0.49. For random walks like this, the eigenvectors are the group’s “characters”^[See Levin, Peres and Wilmer, *Markov Chains and Mixing Times*, sections 2.6 and 12.3 (they do it for a walk around a cycle of any length).], which for this group are $(1, 1)$ and $(1, -1)$. That’s our matrix $C$!
+::::
+
+## Birth, death, and gambler’s ruin
+
+To finish, let’s look at two classic examples, which both happen on a very simple graph (just a row of vertices):
+
+::: {#mc-rows}
+:::
+
+### A birth-and-death chain
+
+Let’s say there’s a line at a (very small) coffee shop. Each minute, a new person joins the line with probability 0.3, the person at the front gets their coffee and leaves with probability 0.5, and otherwise nothing happens. (The shop only fits 4 people in line, so if there are already 4, nobody new can join.) Our state is the number of people in line, which can only change by one at a time; it goes up by one (a “birth”), goes down by one (a “death”), or stays the same. This is called a *birth-and-death chain*, and it’s used to model things like population sizes, the spread of diseases, and (obviously) lines.
+
+$$
+P = \begin{array}{r|ccccc} & 0 & 1 & 2 & 3 & 4 \\ \hline 0 & 0.7 & 0.3 & 0 & 0 & 0 \\ 1 & 0.5 & 0.2 & 0.3 & 0 & 0 \\ 2 & 0 & 0.5 & 0.2 & 0.3 & 0 \\ 3 & 0 & 0 & 0.5 & 0.2 & 0.3 \\ 4 & 0 & 0 & 0 & 0.5 & 0.5 \end{array}
+$$
+
+We see that this chain is irreducible (we can get from any state to any other state) and aperiodic (every state has a self-loop), so it’s regular. Thus, it has exactly one stationary distribution, and every row of $P^n$ converges to it. We could find it by solving $\pi P = \pi$, but that’s five equations at once (ew). Instead, we can use the graph!
+
+Let’s draw a line between states $i$ and $i + 1$ that cuts the graph into two pieces. In the steady state, the probability “flowing” across the cut to the right has to equal the probability “flowing” back to the left (otherwise, probability would build up on one side, and it wouldn’t be a steady state). Since there’s only one arrow crossing the cut in each direction, we get
+
+$$
+\pi_i \times 0.3 = \pi_{i+1} \times 0.5
+$$
+
+(on the left, the probability that we’re at $i$ and a person joins; on the right, the probability that we’re at $i + 1$ and a person leaves). So, each state is $0.3 / 0.5 = 0.6$ times as likely as the one before it, which gives
+
+$$
+\begin{aligned}
+\pi &= \frac{1}{2.3056} \begin{pmatrix} 1 & 0.6 & 0.36 & 0.216 & 0.1296 \end{pmatrix} \\[4pt]
+&\approx \begin{pmatrix} 0.434 & 0.260 & 0.156 & 0.094 & 0.056 \end{pmatrix}
+\end{aligned}
+$$
+
+(we divide by 2.3056, the sum of the five numbers, so that $\pi$ adds up to 1, since it’s a probability). So, the line is empty about 43% of the time, and full about 6% of the time.
+
+Why did that work? A row of dots has no loops in it, so there is only one way across each cut. On a graph with loops, only the total flow across a cut has to balance, and we would be back to solving equations. (Chains where every single arrow balances like this are called *time reversible*.)
+
+::: {#mc-cut}
+:::
+
+:::: {.callout-note collapse="true" icon=false}
+## Wait, isn’t that just a steady state?
+
+Close but not quite! There are two different kinds of balance here.
+
+A steady state means that every *vertex* balances; the total probability “flowing into” a vertex is the same as the total “flowing out of” it (this is just $\pi P = \pi$).
+
+A chain is time reversible if every *pair of arrows* balances on its own:
+
+$$
+\pi_i P_{ij} = \pi_j P_{ji} \quad \text{for every } i \text{ and } j
+$$
+
+(These are called the detailed balance equations.) Here, $\pi_i P_{ij}$ is the probability that we see “$i$, then $j$” in the steady state. So, detailed balance says that “$i$, then $j$” is exactly as likely as “$j$, then $i$”. That’s where the name comes from; if we filmed the chain and played it backwards, it would look exactly the same.
+
+If every pair of arrows balances, then every vertex balances too (we can just add up all of the arrows at that vertex), so detailed balance always gives us a steady state. However, it doesn’t work the other way around!
+
+For example, let’s say we walk around a triangle, going clockwise with probability 2/3 and counterclockwise with probability 1/3. The steady state is $\begin{pmatrix} \tfrac13 & \tfrac13 & \tfrac13 \end{pmatrix}$, and every vertex balances, but each clockwise arrow carries $\tfrac13 \times \tfrac23 = \tfrac29$, while each counterclockwise arrow only carries $\tfrac13 \times \tfrac13 = \tfrac19$. (If we played this one backwards, we’d see it going mostly counterclockwise, so we could tell!)
+
+::: {#mc-triangle}
+:::
+
+So, why did the cut work for the coffee line? There are actually two steps:
+
+1. The flow across a cut balances for *any* chain in its steady state (otherwise, probability would build up on one side). So, this part really is just the steady state.
+2. On a row of vertices, each cut is only crossed by one pair of arrows; if the cut balances, that pair of arrows has to balance. This is the step that makes the coffee line time reversible.
+
+Thus, any chain on a row of vertices (like a birth-and-death chain) is time reversible. In fact, any acyclic graph is time reversible, because it can be cut this way; if the resulting flows didn’t balance, all the probability would have to build up on one side of the cut, and we wouldn’t have a steady state. On a graph with loops in it (like the triangle), the cuts still balance, but that doesn’t tell us that each pair of arrows does; the probability can all be passed around the triangle even if the flows are uneven.
+
+::: {#mc-loop-tree}
+:::
+::::
+
+### Gambler’s ruin
+
+Now, let’s use a similar graph for a different scenario. Let’s say you get tired of waiting for coffee and walk into a casino. You only have a few dollars of coffee money, so each round you bet \$1 on a coin flip; if it’s heads you win \$1, and if it’s tails you lose \$1. You stop when you either reach \$4 (your goal) or hit \$0 (ruin!). The state is how much money you have.
+
+::: {#mc-ruin-graph}
+:::
+
+\$0 and \$4 each have a single arrow, a loop back to themselves with probability 1 (states like that are called *absorbing*). Everything in between falls into one of them eventually.
+
+::: {#mc-ruin}
+:::
+
+So this chain is reducible, with two islands of one state each. What’s the probability of ending in each of those states?
+
+Let’s write the transition matrix, but rearrange it to put the absorbing states last.
+
+$$
+P = \begin{array}{r|ccc|cc} & \$1 & \$2 & \$3 & \$0 & \$4 \\ \hline \$1 & 0 & \tfrac12 & 0 & \tfrac12 & 0 \\ \$2 & \tfrac12 & 0 & \tfrac12 & 0 & 0 \\ \$3 & 0 & \tfrac12 & 0 & 0 & \tfrac12 \\ \hline \$0 & 0 & 0 & 0 & 1 & 0 \\ \$4 & 0 & 0 & 0 & 0 & 1 \end{array}
+$$
+
+That allows us to split up $P$ into four blocks:
+
+$$
+P = \begin{pmatrix} Q & R \\ 0 & I \end{pmatrix}
+$$
+
+$Q$ (top left) holds the moves between in-between states (we keep gambling, yippee!). $R$ (top right) holds the moves that end the game. The bottom row is the identity; once we leave the casino, we’re not coming back.
+
+To find where we end up, we want $P^n$ for a very large $n$ (like before). If we multiply out the blocks, we see that the top left is just $Q^n$, which goes to 0 (on every flip, some probability leaves the middle states and never comes back). The top right adds up all of the ways the game can end; we keep playing for some number of flips (a power of $Q$), and then take a step that ends the game ($R$).
+
+$$
+P^n \;\longrightarrow\; \begin{pmatrix} 0 & (I + Q + Q^2 + \cdots)\,R \\ 0 & I \end{pmatrix}
+$$
+
+Hm, that sum looks like a geometric series! Indeed, just like $1 + x + x^2 + \cdots = 1/(1 - x)$, we can write
+
+$$
+F = I + Q + Q^2 + \cdots = (I - Q)^{-1}
+$$
+
+So, all we have to do is split $P$ into blocks, invert $I - Q$, and multiply by $R$. For our game, we get
+
+$$
+F = \begin{pmatrix} 1 & -\tfrac12 & 0 \\ -\tfrac12 & 1 & -\tfrac12 \\ 0 & -\tfrac12 & 1 \end{pmatrix}^{-1} = \begin{pmatrix} 1.5 & 1 & 0.5 \\ 1 & 2 & 1 \\ 0.5 & 1 & 1.5 \end{pmatrix}
+$$
+
+$$
+FR = \begin{array}{r|cc} & \text{end at } \$0 & \text{end at } \$4 \\ \hline \text{start with } \$1 & \tfrac34 & \tfrac14 \\ \text{start with } \$2 & \tfrac12 & \tfrac12 \\ \text{start with } \$3 & \tfrac14 & \tfrac34 \end{array}
+$$
+
+Here, each row is how much money we start with, and each column is how the game ends. We see that every extra dollar we start with adds 1/4 to our chance of reaching \$4; if we start with \$$k$, our chance is $k/4$. (In general, if our goal is \$$N$, the chance is $k/N$^[We only checked this for $N = 4$! It’s true for any $N$, but we’d need a different argument to prove it. (Dobrow does it in Example 1.10.)]. This makes sense; in a fair game, if we start halfway to our goal, we should get there half of the time.)
+
+$F$ is also useful on its own; each entry is the expected number of times we visit that state, so the sum of each row is the expected number of flips before the game ends (here, that’s 3, 4, and 3 flips)^[For why $F$ and $FR$ actually give us these, see Dobrow, Theorem 3.11 and section 3.8.].
+
+Now, what if the coin isn’t fair? Let’s say we only win each bet with probability 0.49 (so now the 51/49 from the start of the chapter is working against us). We can do the exact same thing, just with 0.49 and 0.51 instead of the 1/2s; if we start with \$2, our chance of reaching \$4 goes from 50% down to 48%. That doesn’t seem too bad…
+
+However, let’s say we start with \$50 and want to reach \$100. Now $Q$ is a 99 by 99 matrix (so I had a computer do this one), but the steps are exactly the same. With a fair coin, we reach \$100 half of the time; with the 49% coin, we only get there 11.9% of the time!
+
+This is the opposite of what happened at the start of the chapter. With our two-state coin, the 51/49 edge was basically gone after three flips, since in a regular chain, every row of $P^n$ converges to the same $\pi$ (so, where we start stops mattering). Gambler’s ruin isn’t regular (it has absorbing states), so where we start matters more; the same 51/49 keeps adding up over however long the game lasts.
+
+:::: {.callout-note collapse="true" icon=false}
+## What about last week’s problem?
+
+Last week, we wanted to know how many flips it takes to get HH. But wait, is that even a Markov chain? Whether we finish on the next flip depends on the flip we just made *and* the one before it, so it looks like we need to remember the past!
+
+The trick is to put the part of the past that we need into the state. We don’t need to remember every flip; we only need to know how many heads in a row we have right now. So, instead of using the last flip (H or T) as our state, we use three states: Start (0 heads in a row), H (1 head in a row), and HH (2 heads in a row, so we’re done).
+
+::: {#mc-memory}
+:::
+
+Now, the next state only depends on the current one; from H, we go to HH with probability 1/2 and back to Start with probability 1/2, no matter how we got to H. So, it’s memoryless again (yay!), and we can write a transition matrix:
+
+$$
+P = \begin{array}{r|ccc} & \text{Start} & \text{H} & \text{HH} \\ \hline \text{Start} & \tfrac12 & \tfrac12 & 0 \\ \text{H} & \tfrac12 & 0 & \tfrac12 \\ \text{HH} & 0 & 0 & 1 \end{array}
+$$
+
+(This is the same thing as a scoreboard in a game; we don’t need to remember how every point was made, just the current score. The state carries the memory, so the chain doesn’t have to.)
+
+In general, we can do this any time we only need a fixed amount of the past. For example, if we wanted HHH, we’d just add one more state (for 2 heads in a row); if tomorrow’s weather depended on the last two days, each state would be a pair of days. The cost is that we need more states (so, a bigger matrix).
+
+Last week’s game is an absorbing chain, so we can use what we know about those to solve it! HH is the only absorbing state, and Start and H are the in-between states. So, we get
+
+$$
+Q = \begin{pmatrix} \tfrac12 & \tfrac12 \\ \tfrac12 & 0 \end{pmatrix}, \qquad F = (I - Q)^{-1} = \begin{pmatrix} 4 & 2 \\ 2 & 2 \end{pmatrix}
+$$
+
+The rows of $F$ sum to 6 and 4, so it takes 6 flips on average to get HH from the start, and 4 more if we already have one head (yay, this matches last week!). The recurrence we set up last week was basically this matrix inverse in disguise.
+::::
+
+So, that’s Markov chains! We took a coin-flipping problem, drew it as a graph, wrote the graph as a matrix, and then let linear algebra do the rest (thanks math!).
+
+## Sources
+
+- Robert P. Dobrow, *Introduction to Stochastic Processes with R* (Wiley, 2016), chapters 2 and 3. The coin section follows 2.1 to 2.3, the long run follows 3.1 and 3.2, the graph section follows 3.3 to 3.6, and the two examples follow 3.7 and 3.8.
+- Persi Diaconis, Susan Holmes and Richard Montgomery, [“Dynamical Bias in the Coin Toss”](https://epubs.siam.org/doi/10.1137/S0036144504446436), *SIAM Review* 49(2), 2007, pp. 211 to 235.
+- J. R. Norris, *Markov Chains* (Cambridge University Press, 1997), section 1.8.
+- David A. Levin, Yuval Peres and Elizabeth L. Wilmer, *Markov Chains and Mixing Times*, 2nd ed. (American Mathematical Society, 2017), sections 2.6 and 12.3.
