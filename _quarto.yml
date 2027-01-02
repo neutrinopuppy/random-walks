@@ -1,6 +1,7 @@
 project:
   type: website
   pre-render: python3 tools/plates.py     # draws the header image for any new page
+  post-render: tools/lock.ts              # puts pages marked `protected: true` behind the password
   resources:
     - assets/plates/*.jpg
 
@@ -21,6 +22,8 @@ format:
     template-partials:
       - assets/title-block.html
     filters:
+      - path: tools/private.lua           # locked pages: reads in the text kept outside the repository
+        at: pre-ast
       - tools/plate.lua
     include-in-header: assets/fonts.html
     html-math-method: katex

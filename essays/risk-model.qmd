@@ -1,0 +1,31 @@
+---
+title: "How does a risk model work?"
+description: "The steps of SQF’s process, explained."
+date: 2027-01-01              # used to order the Latest list on the home page; shown under the title on essays
+hide-label: true              # no "Essay" line above the title
+protected: true               # behind the password: see tools/lock.ts. The text is not in this file (see below)
+include-after-body:
+  text: |
+    <style>
+    .wt-draft, .wt-draft p, .wt-draft li { color: #77746d; }
+    .wt-fig .rm-cell { font: 11.5px "DM Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+    main.content h4 { margin: 28px 0 0; font-size: 18px; line-height: 1.35; }
+    .rm-table { overflow-x: auto; font-family: "DM Sans", system-ui, sans-serif; font-size: 14px; line-height: 1.45; }
+    .rm-table table { margin: 16px 0 0; }
+    .rm-table th, .rm-table td { vertical-align: top; }
+    .rm-table td:first-child { font-weight: 500; }
+    .rm-stats { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 40px; margin: 14px 0 0; }
+    .rm-stat { display: flex; flex-direction: column; gap: 3px; }
+    .rm-stat-n { font: 500 24px/1.1 Fraunces, Georgia, serif; font-variation-settings: "SOFT" 100; font-variant-numeric: tabular-nums; color: #5a5a5a; }
+    .rm-stat-l { font-size: 13.5px; color: #5a5a5a; }
+    .rm-stat.is-main .rm-stat-n { font-size: 44px; color: #b04a22; }
+    .rm-stat.is-main .rm-stat-l { font-weight: 500; color: #262624; }
+    </style>
+    <script src="risk-model/figures.js" defer></script>
+---
+
+<!-- This page is locked (tools/lock.ts), and this repository is public, so its text is NOT kept here.
+     The text lives in _private/essays/risk-model.md and its figures in _private/essays/risk-model/figures.js.
+     Git never sees the _private folder. What is published is the encrypted copy in locked/essays/risk-model.json,
+     which is rewritten whenever the site is built on a computer that has the text and the password.
+     To change the page: edit the file in _private, build, then commit the .json. -->

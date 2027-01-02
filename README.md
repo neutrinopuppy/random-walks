@@ -33,6 +33,7 @@ the `materials/` folder from the git history and add it to the nav bar in `_quar
 | Share a PDF or slides | Put the file next to the page and link it: `[Slides](slides.pdf)`. |
 | Recommend something to read | Copy an entry in the list at the top of `reading.qmd` and change its `title`, `url`, `tag`, `source`, `by` and `description`. |
 | Keep a draft unpublished | Start its file name with an underscore. |
+| Lock a page behind a password | Add `protected: true` to its top block and move everything under the top block into `_private/<same folder>/<same name>.md` (a folder git never sees). Build the site, then commit the encrypted copy it writes to `locked/`. The password is read from a one-line file called `.page-password` (never committed). While writing, run `python3 tools/watch-private.py` next to the preview so it notices your edits. How it works, and what it does not hide: the top of `tools/lock.ts`. |
 | Hide the "Sequence · Chapter N" line above a title | Add `hide-label: true` to the page's top block. The chapter keeps its number and its place in the list. |
 | Add a collapser | Wrap the text in `::: {.callout-note collapse="true" icon=false}` ... `:::` and give it a `## Title` line inside. |
 | Put a picture in the margin | Wrap the image in `::: {.column-margin}` ... `:::`. For two side by side, add `::: {.wt-boxes}` inside it. |

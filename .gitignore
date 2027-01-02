@@ -2,4 +2,11 @@
 /_site/
 .DS_Store
 
+# The password for locked pages (tools/lock.ts). Never commit it.
+.page-password
+
+# The text and figure scripts of locked pages. This repository is public, so they must never be committed:
+# only the encrypted copies in locked/ are.
+/_private/
+
 **/*.quarto_ipynb

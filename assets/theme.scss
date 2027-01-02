@@ -225,3 +225,14 @@ main.content div.callout .wt-fig { background: $wt-paper; }
   .wt-fig .wt-axis { font-size: 19px; }
   .wt-fig .wt-note { font-size: 18px; }
 }
+
+// ---------------------------------------------------------------- locked pages (tools/lock.ts)
+// The small lock after a title in the lists, and the password box a locked page shows in place of its text.
+.wt-lockicon { display: inline-block; width: .6em; height: .6em; margin-left: .4em; vertical-align: .04em; color: $wt-dim; }
+.wt-lock { margin: 32px 0 0; padding: 24px 28px; background: #fff; border: 1px solid $wt-rule; border-radius: 10px; font-family: $wt-sans; font-size: 15px; line-height: 1.5; color: $wt-ink; }
+main.content .wt-lock p { margin: 0; }
+.wt-lock .wt-lockicon { width: .95em; height: .95em; margin: 0 .35em 0 0; vertical-align: -.1em; color: $wt-accent; }
+.wt-lock form { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; }
+.wt-lock input { flex: 1 1 220px; min-width: 0; padding: 8px 12px; font: 15px $wt-sans; color: $wt-title; background: $wt-paper; border: 1px solid rgba(31, 30, 29, .22); border-radius: 8px; }
+.wt-lock input:focus-visible { outline: 2px solid $wt-accent; outline-offset: 1px; }
+main.content .wt-lock .wt-lock-err { margin-top: 12px; color: $wt-accent; }

@@ -6,5 +6,5 @@ listing:
     - "*.qmd"
   sort: "date desc"
   template: ../assets/posts.ejs
-  fields: [title, description, date, chapter, series, topic]
+  fields: [title, description, date, chapter, series, topic, protected]
 ---

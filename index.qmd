@@ -9,7 +9,7 @@ listing:
   sort: "date desc"
   max-items: 8
   template: assets/posts.ejs
-  fields: [title, description, date, chapter, series, topic]
+  fields: [title, description, date, chapter, series, topic, protected]
 ---
 
 ## Latest
